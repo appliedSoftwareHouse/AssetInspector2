@@ -1,0 +1,59 @@
+﻿@page "/Migrate/Data"
+
+
+
+@code {
+    int Sr_No = 0;
+
+
+}
+
+<div class="row bg-primary">
+    <h3>MigrateData</h3>
+</div>
+
+
+@if(IsLoading)
+{
+ <div class="alert alert-warning" role="alert">
+     Data is being loaded....
+ </div>  
+}
+else
+{
+    @if(Data.Count > 0)
+    {
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:5%; margin-right:3px;">Sr No</th>
+                                <th style="width:15%; margin-right:3px;">Tag ID</th>
+                                <th style="width:20%; margin-right:3px;">Asset Name</th>
+                                <th style="width:20%; margin-right:3px;">Class</th>
+                                <th style="width:20%; margin-right:3px;">Location</th>
+                                <th style="width:20%; margin-right:3px;">Guardian</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(var asset in Data)
+                            {
+                                Sr_No++;
+                                <tr>
+                                    <td>@Sr_No.ToString("0000")</td>
+                                    <td>@asset.TagList.First().TagID</td>
+                                    <td>@asset.AssetName</td>
+                                    <td>@asset.Classification.ClassName</td>
+                                    <td>@asset.Location.LocationName</td>
+                                    <td>@asset.AssetGuardian?.EmployeeName</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}

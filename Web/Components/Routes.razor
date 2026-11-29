@@ -16,7 +16,8 @@
     }
 }
 
-<Router AppAssembly="typeof(Program).Assembly">
+<Router AppAssembly="typeof(Program).Assembly"
+     AdditionalAssemblies="new[] { typeof(DB.Core.Migration.MigrateData).Assembly }">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
             <Authorizing>

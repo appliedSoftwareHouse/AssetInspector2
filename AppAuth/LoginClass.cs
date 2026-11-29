@@ -170,8 +170,8 @@ namespace AppAuth
                     SET [AccessFailedCount] = ISNULL([AccessFailedCount], 0) + 1
                     WHERE [UserName] = @UserName;";
 
+                db.CommandClear();
                 db.Command.CommandText = _SQL;
-                db.Command.Parameters.Clear();
                 db.Command.Parameters.Add("@UserName", SqlDbType.NVarChar, 256).Value = userName;
 
                 return db.Command.ExecuteNonQuery() > 0;
@@ -194,8 +194,8 @@ namespace AppAuth
                     [LockoutEndDateUtc] = DATEADD(MINUTE, @Minutes, GETUTCDATE())
                 WHERE [UserName] = @UserName;";
 
+            db.CommandClear();
             db.Command.CommandText = _SQL;
-            db.Command.Parameters.Clear();
             db.Command.Parameters.Add("@UserName", SqlDbType.NVarChar, 256).Value = userName;
             db.Command.Parameters.Add("@Minutes", SqlDbType.Int).Value = lockoutMinutes;
             db.Command.ExecuteNonQuery();
@@ -212,8 +212,8 @@ namespace AppAuth
                     [LockoutEndDateUtc] = NULL
                 WHERE [UserName] = @UserName;";
 
+            db.CommandClear();
             db.Command.CommandText = _SQL;
-            db.Command.Parameters.Clear();
             db.Command.Parameters.Add("@UserName", SqlDbType.NVarChar, 256).Value = userName;
             db.Command.ExecuteNonQuery();
         }

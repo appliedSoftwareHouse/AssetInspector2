@@ -29,5 +29,17 @@ namespace DB.Core
                 return false;
             }
         }
+
+        public void CommandClear()
+        {
+            Command = new("", Connection);
+            Command.Parameters.Clear();
+        }
+
+        public void CommandClear(SqlTransaction _tranaction)
+        {
+            Command = new("", Connection, _tranaction);
+            Command.Parameters.Clear();
+        }
     }
 }
