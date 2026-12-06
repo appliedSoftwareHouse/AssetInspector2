@@ -7,6 +7,8 @@ using Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using AppConfig;
 using DB.Core;
+using Db.Core.Migration;
+using DB.Core.Migration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,9 +36,29 @@ builder.Services.AddScoped<DBContextClass>(sp =>
     string connectionString = configuration.GetConnectionString("SQLConnection")
         ?? throw new InvalidOperationException("SQLConnection is missing.");
 
-    return new DBContextClass(connectionString);
+    string dbName = configuration["DatabaseName"]
+        ?? throw new InvalidOperationException("Database Name is missing.");
+
+
+    return new DBContextClass(connectionString, dbName);
 });
 
+builder.Services.AddScoped<MigrationService>(sp =>
+{
+    var client = new MigrationClient();
+    var db = sp.GetRequiredService<DBContextClass>();
+    var operation = sp.GetRequiredService<Operation>();
+
+    return new MigrationService(client, db, operation);
+});
+
+
+builder.Services.AddScoped<Operation>(sp =>
+{
+    var db = sp.GetRequiredService<DBContextClass>();
+
+    return new Operation(db);
+});
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 

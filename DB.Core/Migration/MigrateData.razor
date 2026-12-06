@@ -1,59 +1,59 @@
 ﻿@page "/Migrate/Data"
+@using Db.Core.Migration
+@inject MigrationService Migrate
+@inject Operation Operation
+@inject DBContextClass db
 
-
-
-@code {
-    int Sr_No = 0;
-
-
-}
+<PageTitle>Migrate Data</PageTitle>
 
 <div class="row bg-primary">
-    <h3>MigrateData</h3>
+    <h3>Migrate Data</h3>
 </div>
 
+<div class="container mt-3">
 
-@if(IsLoading)
-{
- <div class="alert alert-warning" role="alert">
-     Data is being loaded....
- </div>  
-}
-else
-{
-    @if(Data.Count > 0)
+    @* ── Progress / message log ───────────────────────────────── *@
+    @if (Messages.Count > 0)
     {
-        <div class="container">
-            <div class="row">
-                <div class="col">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width:5%; margin-right:3px;">Sr No</th>
-                                <th style="width:15%; margin-right:3px;">Tag ID</th>
-                                <th style="width:20%; margin-right:3px;">Asset Name</th>
-                                <th style="width:20%; margin-right:3px;">Class</th>
-                                <th style="width:20%; margin-right:3px;">Location</th>
-                                <th style="width:20%; margin-right:3px;">Guardian</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach(var asset in Data)
-                            {
-                                Sr_No++;
-                                <tr>
-                                    <td>@Sr_No.ToString("0000")</td>
-                                    <td>@asset.TagList.First().TagID</td>
-                                    <td>@asset.AssetName</td>
-                                    <td>@asset.Classification.ClassName</td>
-                                    <td>@asset.Location.LocationName</td>
-                                    <td>@asset.AssetGuardian?.EmployeeName</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+        <div class="mb-3">
+            @foreach (var m in Messages)
+            {
+                <div class="alert @(m.IsError ? "alert-danger" : "alert-success") py-2 mb-2">
+                    @m.Text
                 </div>
-            </div>
+            }
         </div>
     }
+
+    @* ── Migration buttons ────────────────────────────────────── *@
+    <div class="row">
+        <div class="col-md-3">
+            <button class="btn btn-primary"
+                    disabled="@IsBusy"
+                    @onclick="MigrateStart">
+                Start Migration Process
+            </button>
+        </div>
+
+        @* add more buttons as you add steps *@
+    </div>
+</div>
+
+@* ── Fade overlay while busy ──────────────────────────────────── *@
+@if (IsBusy)
+{
+    <div class="migration-overlay">
+        <div class="spinner-border text-light" role="status"></div>
+        <div class="text-light mt-3">@CurrentStep ...</div>
+    </div>
+}
+
+@code {
+  
+    // ── Asset Classes ──────────────────────────────────────────
+
+    
+    
+    
+    
 }
