@@ -7,13 +7,13 @@ namespace DB.EF.Models;
 
 public partial class SystemTransaction
 {
-    public Guid TransactionId { get; set; }
+    public Guid TransactionID { get; set; }
 
     public string TransactionName { get; set; }
 
     public DateTime TransactionDate { get; set; }
 
-    public int TransactionByUserId { get; set; }
+    public int TransactionByUserID { get; set; }
 
     public int TransactionType { get; set; }
 }

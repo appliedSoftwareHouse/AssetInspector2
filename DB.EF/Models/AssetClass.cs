@@ -7,21 +7,21 @@ namespace DB.EF.Models;
 
 public partial class AssetClass
 {
-    public int? Id { get; set; }
+    public int ID { get; set; }
 
     public string Code { get; set; }
 
     public string Title { get; set; }
 
-    public string TitleAr { get; set; }
+    public string TitleAR { get; set; }
 
     public string LangCode { get; set; }
 
-    public int? ParentId { get; set; }
+    public int? ParentID { get; set; }
 
     public string Image { get; set; }
 
-    public int? RefId { get; set; }
+    public int? RefID { get; set; }
 
     public string Refcide { get; set; }
 
@@ -31,7 +31,7 @@ public partial class AssetClass
 
     public DateTime? UpdateOn { get; set; }
 
-    public Guid? TransactionId { get; set; }
+    public Guid? TransactionID { get; set; }
 
     public string Remarks { get; set; }
 }

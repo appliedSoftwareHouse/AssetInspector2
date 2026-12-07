@@ -8,6 +8,7 @@
     <Project Path="AppEnums/AppEnums.csproj" Id="5f8d8845-da20-4932-98c6-ad945d73010d" />
     <Project Path="AppMenus/AppMenus.csproj" Id="316a7841-d432-4e85-aeeb-f8e5f5b2f861" />
     <Project Path="AppModels/AppModels.csproj" />
+    <Project Path="AssetSearch/AssetSearch.csproj" Id="05a68cad-abd2-4b1b-bd46-3b3c4858a5bc" />
     <Project Path="Crypto/Crypto.csproj" />
   </Folder>
   <Folder Name="/Database/">

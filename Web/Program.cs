@@ -6,10 +6,7 @@ using Web.Components;
 using Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using AppConfig;
-using DB.Core;
-using DB.Core.Migration;
 using Microsoft.EntityFrameworkCore;
-using DB.EF.Models;
 using DB.EF;
 
 
@@ -34,27 +31,10 @@ builder.Services.AddScoped<AuthenticationStateProvider>(sp =>sp.GetRequiredServi
 builder.Services.AddScoped<IUserAuthService, UserAuthService>();
 
 
-var user = 
 
 builder.Services.AddDBCoreService(builder.Configuration);
 builder.Services.AddEFServices(builder.Configuration);
 
-//builder.Services.AddScoped<MigrationService>(sp =>
-//{
-//    var client = new MigrationClient();
-//    var db = sp.GetRequiredService<DBContextClass>();
-//    var operation = sp.GetRequiredService<Operation>();
-
-//    return new MigrationService(client, db, operation);
-//});
-
-
-//builder.Services.AddScoped<Operation>(sp =>
-//{
-//    var db = sp.GetRequiredService<DBContextClass>();
-
-//    return new Operation(db);
-//});
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 

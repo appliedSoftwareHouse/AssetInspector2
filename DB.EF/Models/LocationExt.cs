@@ -7,9 +7,9 @@ namespace DB.EF.Models;
 
 public partial class LocationExt
 {
-    public int? Id { get; set; }
+    public int ID { get; set; }
 
-    public int? LocationId { get; set; }
+    public int? LocationID { get; set; }
 
     public string Country { get; set; }
 
@@ -17,9 +17,9 @@ public partial class LocationExt
 
     public string City { get; set; }
 
-    public int? DepartmentId { get; set; }
+    public int? DepartmentID { get; set; }
 
-    public string Gps { get; set; }
+    public string GPS { get; set; }
 
     public string PostalCode { get; set; }
 
@@ -27,5 +27,5 @@ public partial class LocationExt
 
     public bool? IsPrivate { get; set; }
 
-    public int? EmployeeId { get; set; }
+    public int? EmployeeID { get; set; }
 }

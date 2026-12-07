@@ -7,7 +7,7 @@ namespace DB.EF.Models;
 
 public partial class LocationNature
 {
-    public int? Id { get; set; }
+    public int ID { get; set; }
 
     public string Code { get; set; }
 

@@ -7,7 +7,7 @@ namespace DB.EF.Models;
 
 public partial class Asset
 {
-    public int? Id { get; set; }
+    public int ID { get; set; }
 
     public string Code { get; set; }
 
@@ -21,17 +21,17 @@ public partial class Asset
 
     public string AssetGroup { get; set; }
 
-    public int? ClassId { get; set; }
+    public int? ClassID { get; set; }
 
-    public int? LocationId { get; set; }
+    public int? LocationID { get; set; }
 
-    public int? DepartmentId { get; set; }
+    public int? DepartmentID { get; set; }
 
-    public int? AssetStatusId { get; set; }
+    public int? AssetStatusID { get; set; }
 
-    public int? AssetUnitId { get; set; }
+    public int? AssetUnitID { get; set; }
 
-    public int? MaintenanceId { get; set; }
+    public int? MaintenanceID { get; set; }
 
     public bool? IsContainer { get; set; }
 
@@ -41,7 +41,7 @@ public partial class Asset
 
     public Guid? UpdateTransaction { get; set; }
 
-    public int? RefId { get; set; }
+    public int? RefID { get; set; }
 
     public string RefCode { get; set; }
 

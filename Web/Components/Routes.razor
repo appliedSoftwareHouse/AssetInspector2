@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using Web.Components.ErrorPages
 @using Web.Components.Pages
+@using System.Reflection
 
 @inject Translator L
 
@@ -14,10 +15,22 @@
         _CompanyName = L["CompanyName"];
         _NoPageFoundMessage = L["NoPageFound"];
     }
+
+    private List<Assembly> GetAdditionalAssemblies()
+    {
+        var assemblies = new List<Assembly>
+        {
+            typeof(DB.Core.Migration.MigrateData).Assembly,
+            typeof(AssetSearch.SearchForm).Assembly,
+            typeof(AssetSearch.SearchClass).Assembly,
+            typeof(AssetSearch.SearchDepartment).Assembly
+        };
+        return assemblies;
+    }
 }
 
 <Router AppAssembly="typeof(Program).Assembly"
-     AdditionalAssemblies="new[] { typeof(DB.Core.Migration.MigrateData).Assembly }">
+        AdditionalAssemblies="GetAdditionalAssemblies()">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
             <Authorizing>

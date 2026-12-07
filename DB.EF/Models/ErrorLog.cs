@@ -7,7 +7,7 @@ namespace DB.EF.Models;
 
 public partial class ErrorLog
 {
-    public int Id { get; set; }
+    public int ID { get; set; }
 
     public DateTime ErrorDateTime { get; set; }
 

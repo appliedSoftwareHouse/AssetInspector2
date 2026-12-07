@@ -7,21 +7,21 @@ namespace DB.EF.Models;
 
 public partial class Employee
 {
-    public int Id { get; set; }
+    public int ID { get; set; }
 
     public string Code { get; set; }
 
     public string Name { get; set; }
 
-    public string NameAr { get; set; }
+    public string NameAR { get; set; }
 
     public string Image { get; set; }
 
-    public int DepartmentId { get; set; }
+    public int DepartmentID { get; set; }
 
     public string Email { get; set; }
 
-    public string SocialId { get; set; }
+    public string SocialID { get; set; }
 
     public bool IsActive { get; set; }
 
@@ -29,9 +29,9 @@ public partial class Employee
 
     public DateTime? UpdateOn { get; set; }
 
-    public Guid TransactionId { get; set; }
+    public Guid TransactionID { get; set; }
 
-    public int? RefId { get; set; }
+    public int? RefID { get; set; }
 
     public string RefCode { get; set; }
 

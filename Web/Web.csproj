@@ -55,6 +55,7 @@
     <ProjectReference Include="..\AppEnums\AppEnums.csproj" />
     <ProjectReference Include="..\AppMenus\AppMenus.csproj" />
     <ProjectReference Include="..\AppModels\AppModels.csproj" />
+    <ProjectReference Include="..\AssetSearch\AssetSearch.csproj" />
     <ProjectReference Include="..\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\DB.Core\DB.Core.csproj" />
     <ProjectReference Include="..\DB.EF\DB.EF.csproj" />

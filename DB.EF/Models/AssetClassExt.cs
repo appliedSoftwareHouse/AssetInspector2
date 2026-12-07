@@ -7,9 +7,9 @@ namespace DB.EF.Models;
 
 public partial class AssetClassExt
 {
-    public int? Id { get; set; }
+    public int ID { get; set; }
 
-    public int? AssetClassId { get; set; }
+    public int? AssetClassID { get; set; }
 
     public string CustomValue1 { get; set; }
 

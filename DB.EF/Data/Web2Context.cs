@@ -2,9 +2,10 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using DB.EF.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace DB.EF.Models;
+namespace DB.EF.Data;
 
 public partial class Web2Context : DbContext
 {
@@ -41,113 +42,74 @@ public partial class Web2Context : DbContext
     {
         modelBuilder.Entity<Asset>(entity =>
         {
-            entity.HasNoKey();
-
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.AssetGroup).HasMaxLength(50);
-            entity.Property(e => e.AssetStatusId).HasColumnName("AssetStatusID");
-            entity.Property(e => e.AssetUnitId).HasColumnName("AssetUnitID");
-            entity.Property(e => e.ClassId).HasColumnName("ClassID");
             entity.Property(e => e.Code).HasMaxLength(50);
-            entity.Property(e => e.DepartmentId).HasColumnName("DepartmentID");
-            entity.Property(e => e.Id).HasColumnName("ID");
-            entity.Property(e => e.LocationId).HasColumnName("LocationID");
-            entity.Property(e => e.MaintenanceId).HasColumnName("MaintenanceID");
             entity.Property(e => e.PurchasedDate).HasColumnType("datetime");
             entity.Property(e => e.RefCode).HasMaxLength(50);
-            entity.Property(e => e.RefId).HasColumnName("RefID");
             entity.Property(e => e.RegisteredDate).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<AssetClass>(entity =>
         {
-            entity.HasNoKey();
-
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.AddDate).HasColumnType("datetime");
             entity.Property(e => e.Code).HasMaxLength(50);
-            entity.Property(e => e.Id).HasColumnName("ID");
             entity.Property(e => e.LangCode).HasMaxLength(50);
-            entity.Property(e => e.ParentId).HasColumnName("ParentID");
-            entity.Property(e => e.RefId).HasColumnName("RefID");
             entity.Property(e => e.Refcide).HasMaxLength(50);
-            entity.Property(e => e.TitleAr).HasColumnName("TitleAR");
-            entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
             entity.Property(e => e.UpdateOn).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<AssetClassExt>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToTable("AssetClassExt");
+            entity.ToTable("AssetClassExt");
 
-            entity.Property(e => e.AssetClassId).HasColumnName("AssetClassID");
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.CustomValue1).HasMaxLength(50);
             entity.Property(e => e.CustomValue2).HasMaxLength(50);
             entity.Property(e => e.CustomValue3).HasMaxLength(50);
-            entity.Property(e => e.Id).HasColumnName("ID");
         });
 
         modelBuilder.Entity<AssetsProperty>(entity =>
         {
-            entity.HasNoKey();
-
-            entity.Property(e => e.AssetId).HasColumnName("AssetID");
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.BookAccount).HasMaxLength(50);
             entity.Property(e => e.Brand).HasMaxLength(50);
             entity.Property(e => e.Color).HasMaxLength(50);
             entity.Property(e => e.DepreciationAccount).HasMaxLength(50);
-            entity.Property(e => e.DepreciationMethodId).HasColumnName("DepreciationMethodID");
-            entity.Property(e => e.Gpslocation)
-                .HasMaxLength(50)
-                .HasColumnName("GPSLocation");
-            entity.Property(e => e.Id).HasColumnName("ID");
+            entity.Property(e => e.GPSLocation).HasMaxLength(50);
             entity.Property(e => e.Model).HasMaxLength(50);
             entity.Property(e => e.ReceiptNo).HasMaxLength(50);
             entity.Property(e => e.SerialNo).HasMaxLength(50);
             entity.Property(e => e.Size).HasMaxLength(50);
             entity.Property(e => e.Weight).HasColumnType("decimal(18, 4)");
-            entity.Property(e => e.WeightId).HasColumnName("WeightID");
         });
 
         modelBuilder.Entity<Department>(entity =>
         {
-            entity.HasNoKey();
-
-            entity.Property(e => e.Id).HasColumnName("ID");
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.Name).HasMaxLength(50);
-            entity.Property(e => e.NameAr)
-                .HasMaxLength(50)
-                .HasColumnName("NameAR");
+            entity.Property(e => e.NameAR).HasMaxLength(50);
         });
 
         modelBuilder.Entity<Employee>(entity =>
         {
-            entity.HasNoKey();
-
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.AddDate).HasColumnType("datetime");
             entity.Property(e => e.Code).HasMaxLength(50);
-            entity.Property(e => e.DepartmentId).HasColumnName("DepartmentID");
             entity.Property(e => e.Email).HasMaxLength(50);
-            entity.Property(e => e.Id).HasColumnName("ID");
             entity.Property(e => e.Image).HasMaxLength(50);
             entity.Property(e => e.Name)
                 .IsRequired()
                 .HasMaxLength(50);
-            entity.Property(e => e.NameAr)
-                .HasMaxLength(50)
-                .HasColumnName("NameAR");
+            entity.Property(e => e.NameAR).HasMaxLength(50);
             entity.Property(e => e.RefCode).HasMaxLength(50);
-            entity.Property(e => e.RefId).HasColumnName("RefID");
-            entity.Property(e => e.SocialId)
-                .HasMaxLength(50)
-                .HasColumnName("SocialID");
-            entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
+            entity.Property(e => e.SocialID).HasMaxLength(50);
             entity.Property(e => e.UpdateOn).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<ErrorLog>(entity =>
         {
-            entity.Property(e => e.Id).HasColumnName("ID");
             entity.Property(e => e.AppName)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -166,77 +128,56 @@ public partial class Web2Context : DbContext
 
         modelBuilder.Entity<Location>(entity =>
         {
-            entity.HasNoKey();
-
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.AddDate).HasColumnType("datetime");
             entity.Property(e => e.Code).HasMaxLength(50);
-            entity.Property(e => e.Id).HasColumnName("ID");
             entity.Property(e => e.Image).HasMaxLength(50);
-            entity.Property(e => e.ParentId).HasColumnName("ParentID");
             entity.Property(e => e.RefCode).HasMaxLength(50);
-            entity.Property(e => e.RefId).HasColumnName("RefID");
-            entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
             entity.Property(e => e.UpdateOn).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<LocationExt>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToTable("LocationExt");
+            entity.ToTable("LocationExt");
 
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.Area).HasMaxLength(50);
             entity.Property(e => e.City).HasMaxLength(50);
             entity.Property(e => e.Country).HasMaxLength(50);
-            entity.Property(e => e.DepartmentId).HasColumnName("DepartmentID");
-            entity.Property(e => e.EmployeeId).HasColumnName("EmployeeID");
-            entity.Property(e => e.Gps)
-                .HasMaxLength(50)
-                .HasColumnName("GPS");
-            entity.Property(e => e.Id).HasColumnName("ID");
-            entity.Property(e => e.LocationId).HasColumnName("LocationID");
+            entity.Property(e => e.GPS).HasMaxLength(50);
             entity.Property(e => e.PostalCode).HasMaxLength(50);
             entity.Property(e => e.Region).HasMaxLength(50);
         });
 
         modelBuilder.Entity<LocationNature>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToTable("LocationNature");
+            entity.ToTable("LocationNature");
 
+            entity.Property(e => e.ID).ValueGeneratedNever();
             entity.Property(e => e.Code).HasMaxLength(50);
-            entity.Property(e => e.Id).HasColumnName("ID");
             entity.Property(e => e.LangCode).HasMaxLength(50);
         });
 
         modelBuilder.Entity<SystemTransaction>(entity =>
         {
-            entity.HasKey(e => e.TransactionId).HasName("PK__SystemTr__55433A4B4A0A9AC0");
+            entity.HasKey(e => e.TransactionID).HasName("PK__SystemTr__55433A4B4A0A9AC0");
 
             entity.ToTable("SystemTransaction");
 
-            entity.Property(e => e.TransactionId)
-                .HasDefaultValueSql("(newid())")
-                .HasColumnName("TransactionID");
-            entity.Property(e => e.TransactionByUserId).HasColumnName("TransactionByUserID");
+            entity.Property(e => e.TransactionID).HasDefaultValueSql("(newid())");
             entity.Property(e => e.TransactionDate).HasColumnType("datetime");
             entity.Property(e => e.TransactionName).IsRequired();
         });
 
         modelBuilder.Entity<User>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Users__3214EC27CB7BBB53");
+            entity.HasKey(e => e.ID).HasName("PK__Users__3214EC27CB7BBB53");
 
-            entity.Property(e => e.Id).HasColumnName("ID");
-            entity.Property(e => e.AddTransactionId).HasColumnName("AddTransactionID");
-            entity.Property(e => e.DefaultLanguageId).HasColumnName("DefaultLanguageID");
             entity.Property(e => e.Email)
                 .IsRequired()
                 .HasMaxLength(100);
             entity.Property(e => e.FullName).IsRequired();
             entity.Property(e => e.IdHash).IsRequired();
-            entity.Property(e => e.IsAdaccount).HasColumnName("IsADAccount");
             entity.Property(e => e.LastLoginDate).HasColumnType("datetime");
             entity.Property(e => e.LockoutEndDateUtc).HasColumnType("datetime");
             entity.Property(e => e.MustChangePasswordNextLogin).HasDefaultValue(false);
@@ -245,7 +186,6 @@ public partial class Web2Context : DbContext
                 .HasMaxLength(50);
             entity.Property(e => e.PhoneNumberConfirmed).HasDefaultValue(false);
             entity.Property(e => e.TwoFactorEnabled).HasDefaultValue(true);
-            entity.Property(e => e.UpdateTransactionId).HasColumnName("UpdateTransactionID");
             entity.Property(e => e.UserName).IsRequired();
         });
 

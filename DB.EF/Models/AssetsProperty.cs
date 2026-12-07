@@ -7,13 +7,13 @@ namespace DB.EF.Models;
 
 public partial class AssetsProperty
 {
-    public int? Id { get; set; }
+    public int ID { get; set; }
 
-    public int? AssetId { get; set; }
+    public int? AssetID { get; set; }
 
     public decimal? Weight { get; set; }
 
-    public int? WeightId { get; set; }
+    public int? WeightID { get; set; }
 
     public string Color { get; set; }
 
@@ -29,11 +29,11 @@ public partial class AssetsProperty
 
     public string ReceiptNo { get; set; }
 
-    public int? DepreciationMethodId { get; set; }
+    public int? DepreciationMethodID { get; set; }
 
     public string BookAccount { get; set; }
 
     public string DepreciationAccount { get; set; }
 
-    public string Gpslocation { get; set; }
+    public string GPSLocation { get; set; }
 }

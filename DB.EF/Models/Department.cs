@@ -7,13 +7,13 @@ namespace DB.EF.Models;
 
 public partial class Department
 {
-    public int? Id { get; set; }
+    public int ID { get; set; }
 
     public int? Code { get; set; }
 
     public string Name { get; set; }
 
-    public string NameAr { get; set; }
+    public string NameAR { get; set; }
 
     public string Remarks { get; set; }
 }

@@ -7,7 +7,7 @@ namespace DB.EF.Models;
 
 public partial class User
 {
-    public int Id { get; set; }
+    public int ID { get; set; }
 
     public string IdHash { get; set; }
 
@@ -31,11 +31,11 @@ public partial class User
 
     public bool? MustChangePasswordNextLogin { get; set; }
 
-    public int DefaultLanguageId { get; set; }
+    public int DefaultLanguageID { get; set; }
 
     public DateTime? LastLoginDate { get; set; }
 
-    public bool IsAdaccount { get; set; }
+    public bool IsADAccount { get; set; }
 
     public string AlterantEmail { get; set; }
 
@@ -47,9 +47,9 @@ public partial class User
 
     public bool TwoFactorEnabled { get; set; }
 
-    public Guid? AddTransactionId { get; set; }
+    public Guid? AddTransactionID { get; set; }
 
-    public Guid? UpdateTransactionId { get; set; }
+    public Guid? UpdateTransactionID { get; set; }
 
     public DateOnly? LockoutEnd { get; set; }
 }

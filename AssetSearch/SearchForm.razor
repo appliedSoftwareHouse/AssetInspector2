@@ -1,0 +1,207 @@
+﻿@using DB.EF.Data
+@using Microsoft.AspNetCore.Components.Forms
+
+@inject Web2Context dbContext 
+
+
+
+@code {
+    public SearchVM searchModel { get; set; } = new();
+
+    public List<ListObject> AssetClasses { get; set; } = [];
+    public List<ListObject> Locations { get; set; } = [];
+    public List<ListObject> Departments { get; set; } = [];
+    public List<ListObject> AssetStates { get; set; } = [];
+
+    public bool ShowAssetClasses { get; set; } = false;
+    public bool ShowLocations { get; set; } = false;
+
+    protected override void OnInitialized()
+    {
+        //Departments = dbContext.Departments.Select(d => new ListObject { ID = d.ID, ParentID = 0, Title = d.Name }).ToList();
+        //AssetClasses = dbContext.AssetClasses.Select(ac => new ListObject { ID = ac.ID, ParentID = ac.ParentID ?? 0, Title = ac.Title }).ToList();
+        //Locations = dbContext.Locations.Select(l => new ListObject { ID = l.ID, ParentID = l.ParentID ?? 0, Title = l.Title }).ToList();
+        //AssetStates = dbContext.AssetStates.Select(e => new ListObject { ID = e.ID, ParentID = e.ParentID ?? 0, Title = e.Title }).ToList();
+    }
+
+
+
+    private void HandleSearch()
+    {
+        throw new NotImplementedException();
+    }
+
+
+    public class ListObject
+    {
+        public int ID { get; set; }
+        public int ParentID { get; set; }
+        public string Title { get; set; } = string.Empty;
+    }
+
+    private void ResetForm()
+    {
+        throw new NotImplementedException();
+    }
+
+    private object ToggleState(int iD, object value)
+    {
+        throw new NotImplementedException();
+    }
+
+    private void OnClassSelected(int? classId)
+    {
+        ShowAssetClasses = false;
+
+        if (classId.HasValue)
+        {
+            searchModel.ClassID = classId.Value;
+        }
+    }
+}
+
+
+<EditForm Model="@searchModel" OnValidSubmit="@HandleSearch">
+    <DataAnnotationsValidator />
+
+    <div class="row g-3">
+        <!-- Asset ID -->
+        <div class="col-md-4">
+            <label class="form-label">Asset ID</label>
+            <InputNumber class="form-control" @bind-Value="searchModel.ID" />
+        </div>
+
+        <!-- Asset Code -->
+        <div class="col-md-4">
+            <label class="form-label">Asset Code</label>
+            <InputText class="form-control" @bind-Value="searchModel.AssetCode" />
+        </div>
+
+        <!-- Asset Name -->
+        <div class="col-md-4">
+            <label class="form-label">Asset Name</label>
+            <InputText class="form-control" @bind-Value="searchModel.Name" />
+        </div>
+
+        <div class="row">
+
+        <!-- Registered Date Range -->
+        <div class="col-md-3">
+            <label class="form-label">Registered Date (From)</label>
+            <InputDate class="form-control" @bind-Value="searchModel.RegisteredDate1" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Registered Date (To)</label>
+            <InputDate class="form-control" @bind-Value="searchModel.RegisteredDate2" />
+        </div>
+        </div>
+
+        <div class="row">
+        <!-- Purchased Date Range -->
+        <div class="col-md-3">
+            <label class="form-label">Purchased Date (From)</label>
+            <InputDate class="form-control" @bind-Value="searchModel.PurchasedDate1" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Purchased Date (To)</label>
+            <InputDate class="form-control" @bind-Value="searchModel.PurchasedDate2" />
+        </div>
+        </div>
+
+        <div class="row">
+        <!-- Date Added Range -->
+        <div class="col-md-3">
+            <label class="form-label">Date Added (From)</label>
+            <InputDate class="form-control" @bind-Value="searchModel.AddDate1" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Date Added (To)</label>
+            <InputDate class="form-control" @bind-Value="searchModel.AddDate2" />
+        </div>
+        </div>
+
+
+        <div class="row">
+
+        <!-- Reference ID & Code -->
+        <div class="col-md-3">
+            <label class="form-label">Reference ID</label>
+            <InputNumber class="form-control" @bind-Value="searchModel.RefID" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Reference Code</label>
+            <InputText class="form-control" @bind-Value="searchModel.RefCode" />
+        </div>
+        </div>
+
+
+        <div class="row">
+        <!-- Asset Class Dropdown -->
+        <div class="col-md-4">
+            <button type="button" class="btn btn-primary" @onclick="() => ShowAssetClasses = true">
+                <i class="bi bi-plus-circle"></i> Asset Class
+            </button>
+            @* <label class="form-label">Asset Class</label>
+            <InputSelect class="form-select" @bind-Value="searchModel.ClassID">
+                <option value="">-- Select Class --</option>
+                @foreach (var item in AssetClasses)
+                {
+                    <option value="@item.ID">@item.Title</option>
+                }
+            </InputSelect> *@
+        </div>
+
+        <!-- Location Dropdown -->
+        <div class="col-md-4">
+            <label class="form-label">Location</label>
+            <InputSelect class="form-select" @bind-Value="searchModel.LocationID">
+                <option value="">-- Select Location --</option>
+                @foreach (var item in Locations)
+                {
+                    <option value="@item.ID">@item.Title</option>
+                }
+            </InputSelect>
+        </div>
+
+        <!-- Department Dropdown -->
+        <div class="col-md-4">
+            <label class="form-label">Department</label>
+            <InputSelect class="form-select" @bind-Value="searchModel.DepartmentID">
+                <option value="">-- Select Department --</option>
+                @foreach (var item in Departments)
+                {
+                    <option value="@item.ID">@item.Title</option>
+                }
+            </InputSelect>
+        </div>
+        </div>
+        <!-- Asset States (Multi-Select Checkboxes) -->
+        <div class="col-12">
+            <label class="form-label d-block">Asset States</label>
+            @foreach (var state in AssetStates)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="state_@state.ID"
+                           checked="@(searchModel.AssetStateIDs?.Contains(state.ID) ?? false)"
+                           @onchange="@(e => ToggleState(state.ID, e.Value))" />
+                    <label class="form-check-label" for="state_@state.ID">@state.Title</label>
+                </div>
+            }
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="col-12 mt-4">
+            <button type="submit" class="btn btn-primary me-2">Search</button>
+            <button type="button" class="btn btn-secondary" @onclick="ResetForm">Reset</button>
+        </div>
+    </div>
+</EditForm>
+
+
+
+@if (ShowAssetClasses)
+{
+    <SearchClass OnClosed="OnClassSelected" />
+}

@@ -1,0 +1,10 @@
+﻿dotnet ef dbcontext scaffold "Data Source=.\SQLEXPRESS;Initial Catalog=Web2;Integrated Security=True;Persist Security Info=False;Pooling=False;MultipleActiveResultSets=False;Encrypt=False;TrustServerCertificate=False;Application Name="SQL Server Management Studio";Command Timeout=0" Microsoft.EntityFrameworkCore.SqlServer -o Models --context-dir Data -c Web2Context
+
+Install 
+dotnet tool install --global dotnet-ef --version 10.0.15
+
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.0.15
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.15
+
+
+dotnet ef dbcontext scaffold "Data Source=.\SQLEXPRESS;Initial Catalog=Web2;Integrated Security=True;Persist Security Info=False;Pooling=False;MultipleActiveResultSets=False;Encrypt=False;TrustServerCertificate=False;Command Timeout=0" Microsoft.EntityFrameworkCore.SqlServer -o Models --context-dir Data -c Web2Context

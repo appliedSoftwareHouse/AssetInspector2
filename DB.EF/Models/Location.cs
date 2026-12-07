@@ -7,7 +7,7 @@ namespace DB.EF.Models;
 
 public partial class Location
 {
-    public int? Id { get; set; }
+    public int ID { get; set; }
 
     public string Code { get; set; }
 
@@ -15,11 +15,11 @@ public partial class Location
 
     public string TitleAr { get; set; }
 
-    public int? ParentId { get; set; }
+    public int? ParentID { get; set; }
 
     public string Image { get; set; }
 
-    public int? RefId { get; set; }
+    public int? RefID { get; set; }
 
     public string RefCode { get; set; }
 
@@ -31,7 +31,7 @@ public partial class Location
 
     public DateTime? UpdateOn { get; set; }
 
-    public Guid? TransactionId { get; set; }
+    public Guid? TransactionID { get; set; }
 
     public string Remarks { get; set; }
 }
