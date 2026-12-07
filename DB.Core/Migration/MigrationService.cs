@@ -1,9 +1,6 @@
 ﻿
-using DB.Core;
-using DB.Core.Migration;
-using DB.Core.Migration.Process;
 
-namespace Db.Core.Migration
+namespace DB.Core.Migration
 {
     public class MigrationService
     {

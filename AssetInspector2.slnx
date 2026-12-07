@@ -12,6 +12,7 @@
   </Folder>
   <Folder Name="/Database/">
     <Project Path="DB.Core/DB.Core.csproj" />
+    <Project Path="DB.EF/DB.EF.csproj" Id="bef9d4e5-cd5f-4a57-8ccd-61b49f02c83c" />
   </Folder>
   <Folder Name="/Language/">
     <Project Path="LanguagePack/LanguagePack.csproj" />

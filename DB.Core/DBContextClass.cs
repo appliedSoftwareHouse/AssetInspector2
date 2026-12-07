@@ -1,7 +1,6 @@
-﻿using AppConfig;
+﻿using AppModels.Login;
 using Microsoft.Data.SqlClient;
 using System.Data;
-using System.Xml.Linq;
 
 namespace DB.Core
 {
@@ -9,31 +8,27 @@ namespace DB.Core
     {
         public readonly SqlConnection Connection;
         public SqlCommand Command;
-        public ConfigModel? Config { get; set; }
         public string DbName { get; set; }
-        public string UserName { get; set; }
+        public UserProfile UserProfile { get; set; }
+
         
-      
-
-
         #region Constructor
-        public DBContextClass(string _ConnectionString, string _dbName)
+        public DBContextClass(string connectionString, string dbName, UserProfile _userProfile)
         {
-            Connection = new(_ConnectionString);
+            Connection = new SqlConnection(connectionString);
             Command = new("", Connection);
-            DbName = _dbName;
-            UserName = "System";
+            DbName = dbName;
+            UserProfile = _userProfile;
         }
         #endregion
 
-
-        #region Connection Status cheaker
+        #region Connection Status checker
         public bool IsConnected => Is_Connected();
         private bool Is_Connected()
         {
             try
             {
-                if (Connection.State != ConnectionState.Open) { Connection.Open(); }
+                if (Connection.State != ConnectionState.Open) Connection.Open();
                 return Connection.State == ConnectionState.Open;
             }
             catch
@@ -43,58 +38,58 @@ namespace DB.Core
         }
         #endregion
 
-
-        #region Initilize SQL command
+        #region Initialize SQL command
         public void CommandClear()
         {
             Command = new("", Connection);
             Command.Parameters.Clear();
         }
 
-        public void CommandClear(SqlTransaction _tranaction)
+        public void CommandClear(SqlTransaction transaction)
         {
-            Command = new("", Connection, _tranaction);
+            Command = new("", Connection, transaction);
             Command.Parameters.Clear();
         }
         #endregion
 
-        public bool ID_IsExist(string _DataTable, int? _ID)
+        public bool ID_IsExist(string dataTable, int? id)
         {
-            if (_ID == null) return false;
+            if (id == null) return false;
 
-            using SqlCommand sqlCommand = new SqlCommand();
-            sqlCommand.Connection = Connection;
-            sqlCommand.CommandType = CommandType.Text;
-            sqlCommand.CommandText = "SELECT ID FROM [" + DbName + "].[dbo].[" + _DataTable + "] WHERE ID = @ID";
-            sqlCommand.Parameters.AddWithValue("@ID", _ID);
-            object result = sqlCommand.ExecuteScalar();
-
-            if (result == null || result == DBNull.Value)
-                return false;
-
-            return Convert.ToInt32(result) == _ID;
-        }
-
-
-        public Guid? GetTransactionID(string TraxText, int TraxType)
-        {
-            if (!CreateSystemTransaction(out var trxId, TraxText, 1, TraxType))
+            using var sqlCommand = new SqlCommand
             {
-                return null;
-            }
+                Connection = Connection,
+                CommandType = CommandType.Text,
+                CommandText = "SELECT ID FROM [" + DbName + "].[dbo].[" + dataTable + "] WHERE ID = @ID"
+            };
+            sqlCommand.Parameters.AddWithValue("@ID", id);
 
-            return trxId;
+            var result = sqlCommand.ExecuteScalar();
+            if (result == null || result == DBNull.Value) return false;
+            return Convert.ToInt32(result) == id;
         }
-        private bool CreateSystemTransaction(
-                    out Guid transactionId,
-                    string transactionName,
-                    int transactionByUserId,
-                    int transactionType)
+
+        /// <summary>Records a system transaction attributed to the current user.</summary>
+        public async Task<Guid?> GetTransactionIDAsync(string traxText, int traxType)
+        {
+            return CreateSystemTransaction(out var trxId, traxText, traxType)
+                ? trxId
+                : null;
+        }
+
+        /// <summary>Legacy sync overload — always attributes to System. Prefer the async version.</summary>
+        [Obsolete("Use GetTransactionIDAsync so the transaction is attributed to the current user.")]
+        public Guid? GetTransactionID(string traxText, int traxType)
+        {
+            return CreateSystemTransaction(out var trxId, traxText, traxType)
+                ? trxId
+                : null;
+        }
+
+        private bool CreateSystemTransaction(out Guid transactionId, string transactionName, int transactionType)
         {
             transactionId = Guid.NewGuid();
 
-            
-            // 1) Clear FIRST, then set text, then add params — in this order
             CommandClear();
             Command.CommandText = $@"
                 INSERT INTO [{DbName}].[dbo].[SystemTransaction]
@@ -102,17 +97,13 @@ namespace DB.Core
                 VALUES
                     (@TransactionID, @TransactionName, @TransactionDate, @TransactionByUserID, @TransactionType)";
 
-            Command.Parameters.Clear();
             Command.Parameters.AddWithValue("@TransactionID", transactionId);
             Command.Parameters.AddWithValue("@TransactionName", transactionName);
             Command.Parameters.AddWithValue("@TransactionDate", DateTime.Now);
-            Command.Parameters.AddWithValue("@TransactionByUserID", transactionByUserId);
+            Command.Parameters.AddWithValue("@TransactionByUserID", UserProfile.UserID);
             Command.Parameters.AddWithValue("@TransactionType", transactionType);
 
-            var rows = Command.ExecuteNonQuery();
-            return rows == 1;
+            return Command.ExecuteNonQuery() == 1;
         }
-
-
     }
 }

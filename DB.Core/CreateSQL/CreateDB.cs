@@ -98,8 +98,6 @@ namespace DB.Core.CreateSQL
                 return false;
             }
 
-
-
             try
             {
                 if (IsTableExists(query.TableName, transaction))

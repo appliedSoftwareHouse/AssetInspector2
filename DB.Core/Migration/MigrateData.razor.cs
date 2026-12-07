@@ -1,4 +1,5 @@
-﻿
+﻿using AppAuth;
+using DB.Core.Mapping;
 using DB.Core.Migration.Process;
 
 namespace DB.Core.Migration
@@ -17,9 +18,10 @@ namespace DB.Core.Migration
 
         protected override async Task OnInitializedAsync()
         {
-            //AssetClassesMigration = new(Migration, db, Operation);
-            //LocationsMigration = new(Migration, db, Operation);
-            //AssetsMigration = new(Migration, db, Operation);
+            db.UserProfile = ((UserAuthStateProvider)Auther).userSession!.ToUserProfile();
+
+
+            var _userProfile = UserAuth.userProfile;
 
             IsLoading = false;
         }

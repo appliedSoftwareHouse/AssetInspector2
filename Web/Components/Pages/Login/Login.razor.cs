@@ -1,7 +1,6 @@
 ﻿using AppModels.Login;
 using Crypto;
 using DB.Core.CreateSQL;
-using Web.Services;
 
 
 namespace Web.Components.Pages.Login
@@ -51,7 +50,7 @@ namespace Web.Components.Pages.Login
 
             if (Error == string.Empty)
             {
-                var LoginService = new AppAuth.LoginClass(db,Keys);
+                var LoginService = new DB.Core.Login.LoginClass(db,Keys);
 
                 if (LoginService.IsConnected)
                 {

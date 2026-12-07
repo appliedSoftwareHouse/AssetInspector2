@@ -3,9 +3,8 @@ using AppModels.Login;
 using Crypto;
 using Microsoft.Data.SqlClient;
 using System.Data;
-using DB.Core;
 
-namespace AppAuth
+namespace DB.Core.Login
 {
     interface ILoginClass
     {
@@ -78,6 +77,7 @@ namespace AppAuth
                     _UserProfile.Language = _Reader["DefaultLanguageID"]?.ToString() ?? "";
                     _UserProfile.MFAuth = Convert.ToBoolean(_Reader["TwoFactorEnabled"]);
                     _UserProfile.IsLock = Convert.ToBoolean(_Reader["LockoutEnabled"]);
+                    
                     _UserProfile.LockOutTime = _Reader["LockoutEndDateUtc"] == DBNull.Value
                         ? null
                         : Convert.ToDateTime(_Reader["LockoutEndDateUtc"]);
@@ -86,6 +86,7 @@ namespace AppAuth
                         : Convert.ToInt32(_Reader["AccessFailedCount"]);
 
                     _UserProfile.LoginTime = DateTime.Now;
+
                     IsUserFound = true;
                 }
 

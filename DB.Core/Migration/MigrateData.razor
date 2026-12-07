@@ -1,8 +1,11 @@
 ﻿@page "/Migrate/Data"
-@using Db.Core.Migration
+@using AppAuth
+@using Microsoft.AspNetCore.Components.Authorization
 @inject MigrationService Migrate
 @inject Operation Operation
 @inject DBContextClass db
+@inject AuthenticationStateProvider Auther
+@inject UserAuthStateProvider UserAuth
 
 <PageTitle>Migrate Data</PageTitle>
 
