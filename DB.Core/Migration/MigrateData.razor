@@ -48,12 +48,16 @@
     </div>
 }
 
-@code {
-  
-    // ── Asset Classes ──────────────────────────────────────────
-
-    
-    
-    
-    
-}
+<style>
+    .migration-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1055;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(74, 4, 4, 0.34); /* dark semi-transparent bg */
+        backdrop-filter: blur(2px);
+    }
+</style>

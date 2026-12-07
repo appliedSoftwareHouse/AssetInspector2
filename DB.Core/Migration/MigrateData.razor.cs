@@ -11,31 +11,40 @@ namespace DB.Core.Migration
         private readonly List<(string Text, bool IsError)> Messages = new();
 
         public MigrationClient Migration { get; set; } = new();
-        public Migration_AssetClasses AssetClassesMigration { get; set; }
-        public Migration_Locations LocationsMigration { get; set; }
-        public Migration_Assets AssetsMigration { get; set; }
+        public Migration_AssetClasses? AssetClassesMigration { get; set; }
+        public Migration_Locations? LocationsMigration { get; set; }
+        public Migration_Assets? AssetsMigration { get; set; }
 
         protected override async Task OnInitializedAsync()
         {
-            AssetClassesMigration = new(Migration, db, Operation);
-            LocationsMigration = new(Migration, db, Operation);
-            AssetsMigration = new(Migration, db, Operation);
+            //AssetClassesMigration = new(Migration, db, Operation);
+            //LocationsMigration = new(Migration, db, Operation);
+            //AssetsMigration = new(Migration, db, Operation);
 
             IsLoading = false;
         }
 
+        #region Start All Steps of Migration processes.
         private async Task MigrateStart()
         {
             Messages.Clear();
+
+            
+            
+            
+
             await MigrateAssetClasses();
             await Migratelocations();
             await MigrateAssets();
         }
+        #endregion
 
+        #region Migration Steps 
         private async Task MigrateAssetClasses()
         {
             await RunStep("Asset Classes", async () =>
             {
+                AssetClassesMigration = new(Migration, db, Operation);
                 var ok = await AssetClassesMigration.DoClassMigration();
                 if (!ok)
                 {
@@ -45,50 +54,73 @@ namespace DB.Core.Migration
                 Messages.Add(("Asset Classes have been migrated.", false));
             });
         }
-
-
         private async Task Migratelocations()
         {
             await RunStep("Locations", async () =>
             {
-                var ok = await LocationsMigration.DoLocationMigration();
-                if (!ok)
+                LocationsMigration = new(Migration, db, Operation);
+                try
                 {
-                    Operation.Error(new Exception("DoLocationMigration returned false."), "MigrateData", "Migratelocations");
+                    var ok = await LocationsMigration.DoLocationMigration();
+                    if (!ok)
+                    {
+                        Operation.Error(new Exception("DoLocationMigration returned false."), "MigrateData", "Migratelocations");
+                    }
+
+                    Messages.Add(("Locations have been migrated.", false));
+                }
+                catch (Exception)
+                {
+                    Operation.Error(new Exception("DoLocationMigration failed."), "MigrateData", "Migratelocations");
+                    
+                }
+                finally
+                {
+                    LocationsMigration = null;   // optional: makes a later use fail fast
                 }
 
-                Messages.Add(("Locations have been migrated.", false));
             });
         }
-        // ── Items (placeholder – add when ready) ───────────────────
         private async Task MigrateAssets()
         {
             await RunStep("Assets", async () =>
             {
-                var ok = await AssetsMigration.DoAssetsMigration();   // your method
-                if (!ok)
+                AssetsMigration = new(Migration, db, Operation);
+                try
                 {
-                    Operation.Error(new Exception("DoAssetsMigration returned false."), "MigrateData", "MigrateAssets");
-                }
+                    var ok = await AssetsMigration.DoAssetsMigration();
+                    if (!ok)
+                    {
+                        Operation.Error(new Exception("DoAssetsMigration returned false."), "MigrateData", "MigrateAssets");
+                    }
 
-                Messages.Add(("Assets have been migrated.", false));
+                    Messages.Add(("Assets have been migrated.", false));
+                }
+                catch (Exception)
+                {
+                   
+                    Operation.Error(new Exception("DoAssetsMigration failed."), "MigrateData", "MigrateAssets");
+                }
+                finally
+                {
+                    AssetsMigration = null;   // optional: makes a later use fail fast
+                }
             });
         }
+        #endregion
 
-        // ── Shared runner: fade → run → refresh → unfade ───────────
+        #region Helper Methods that display the message of step on UI
         private async Task RunStep(string stepName, Func<Task> work)
         {
             if (IsBusy) return;
 
             IsBusy = true;
             CurrentStep = $"Migrating {stepName}...";
-            StateHasChanged();                       // show overlay immediately
+            StateHasChanged();                       
 
             try
             {
-                // let Blazor paint the overlay before the heavy work starts
                 await Task.Yield();
-
                 await work();
             }
             catch (Exception ex)
@@ -102,6 +134,6 @@ namespace DB.Core.Migration
                 StateHasChanged();                   // hide overlay, refresh UI
             }
         }
-
+        #endregion
     }
 }

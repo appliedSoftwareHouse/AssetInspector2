@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
+﻿
 namespace DB.Core.Migration.Process
 {
-    public class Migration_Assets
+    public class Migration_Assets 
+        
     {
         public List<AssetViewModel> AssetsList { get; set; }
         public DBContextClass? db { get; set; }
@@ -120,5 +118,6 @@ namespace DB.Core.Migration.Process
             if (string.IsNullOrEmpty((string)_refCode)) { return DBNull.Value; }
             return _refCode;
         }
+       
     }
 }
