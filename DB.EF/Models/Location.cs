@@ -13,7 +13,7 @@ public partial class Location
 
     public string Title { get; set; }
 
-    public string TitleAr { get; set; }
+    public string TitleAR { get; set; }
 
     public int? ParentID { get; set; }
 

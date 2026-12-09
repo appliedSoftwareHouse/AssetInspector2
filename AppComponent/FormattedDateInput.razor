@@ -2,24 +2,25 @@
 @inject IJSRuntime JS
 
 <div class="input-group mb-1">
+    <!-- form-floating wraps ONLY the input and label -->
     <div class="form-floating flex-grow-1">
         <input type="text"
                @bind="CurrentValue"
                @bind:format="@Format"
-               @bind:event="oninput"
-               class="@GetInputCssClass()"
+               @bind:event="onchange"
+               class="@GetInputCssClass() border-end-0 rounded-end-0"
                id="@Id"
-               placeholder="@Placeholder"
-               style="border-top-right-radius: 0; border-bottom-right-radius: 0;"
+               placeholder=" "
                @attributes="AdditionalAttributes" />
         <label for="@Id">@Label</label>
     </div>
 
-    <!-- FIX 1: Added the custom class here -->
-    <button class="btn custom-calendar-btn" type="button" @onclick="OpenNativePicker">
+    <!-- The button seamlessly merged with correct outer corners -->
+    <span class="input-group-text bg-white rounded-end" style="cursor: pointer;" @onclick="OpenNativePicker">
         <i class="bi bi-calendar3"></i>
-    </button>
+    </span>
 
+    <!-- Hidden native date picker -->
     <input type="date"
            id="@($"native_{Id}")"
            style="position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;"
@@ -29,27 +30,24 @@
 @code {
     [Parameter] public string Format { get; set; } = "dd-MM-yyyy";
     [Parameter] public string Label { get; set; } = string.Empty;
-    [Parameter] public string Placeholder { get; set; } = " ";
     [Parameter] public string Id { get; set; } = Guid.NewGuid().ToString();
 
     private string GetInputCssClass()
     {
         var classList = new List<string> { "form-control" };
 
-        // FIX 2: Prevent duplicate "form-control" classes if the user passes it in
         if (AdditionalAttributes != null && AdditionalAttributes.TryGetValue("class", out var additionalClasses))
         {
             var extraClasses = additionalClasses.ToString();
-            if (!extraClasses.Contains("form-control"))
+            if (!extraClasses.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                             .Contains("form-control", StringComparer.OrdinalIgnoreCase))
             {
                 classList.Add(extraClasses);
             }
         }
 
         if (!string.IsNullOrWhiteSpace(CssClass))
-        {
             classList.Add(CssClass);
-        }
 
         return string.Join(" ", classList.Where(c => !string.IsNullOrWhiteSpace(c)));
     }
@@ -57,18 +55,15 @@
     private async Task OpenNativePicker()
     {
         var nativeId = $"native_{Id}";
-        var isoDate = Value != default ? Value?.ToString("yyyy-MM-dd") : "";
+        var isoDate = Value.HasValue ? Value.Value.ToString("yyyy-MM-dd") : "";
 
         var js = $@"
             (function() {{
                 var el = document.getElementById('{nativeId}');
                 if (el) {{
                     el.value = '{isoDate}';
-                    if (el.showPicker) {{
-                        el.showPicker();
-                    }} else {{
-                        el.click();
-                    }}
+                    if (el.showPicker) {{ el.showPicker(); }}
+                    else {{ el.click(); }}
                 }}
             }})();
         ";
@@ -78,7 +73,12 @@
 
     private void OnNativeDateChange(ChangeEventArgs e)
     {
-        if (DateTime.TryParse(e.Value?.ToString(), out var selectedDate))
+        var s = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(s))
+        {
+            CurrentValue = null;
+        }
+        else if (DateTime.TryParse(s, out var selectedDate))
         {
             CurrentValue = selectedDate;
         }
@@ -86,31 +86,29 @@
 
     protected override string FormatValueAsString(DateTime? value)
     {
-        return value?.ToString(Format) ?? "";
+        return value?.ToString(Format) ?? string.Empty;
     }
 
     protected override bool TryParseValueFromString(string? value, out DateTime? result, out string? validationErrorMessage)
     {
-
-
         validationErrorMessage = null;
+
         if (string.IsNullOrWhiteSpace(value))
         {
-            result = default;
-            return false;
+            result = null;
+            return true;
         }
 
-        if (DateTime.TryParseExact(value, Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+        if (DateTime.TryParseExact(value, Format,
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var parsed))
         {
-            result = parsed;      // DateTime → DateTime? (implicit)
+            result = parsed;
             return true;
         }
 
         result = null;
+        validationErrorMessage = $"Please enter a valid date in the format: {Format}.";
         return false;
     }
 }
-
-
-
-      

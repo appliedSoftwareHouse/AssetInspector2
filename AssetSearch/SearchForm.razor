@@ -2,8 +2,10 @@
 
 @using AppComponents
 @using DB.EF.Data
+@using DB.EF.Models
 @using LanguagePack
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.EntityFrameworkCore
 
 @inject DBContext dbContext
 @inject Translator L
@@ -18,15 +20,15 @@
             <h6 class="text-muted border-bottom pb-1 mb-0">Identity</h6>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label">Asset ID</label>
             <InputNumber class="form-control" @bind-Value="SearchViewModel.ID" />
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label">Asset Code</label>
             <InputText class="form-control" @bind-Value="SearchViewModel.AssetCode" />
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label">Asset Name</label>
             <InputText class="form-control" @bind-Value="SearchViewModel.Name" />
         </div>
@@ -40,44 +42,37 @@
             <FormattedDateInput Id="dtRegDate1"
                                 Label="Registration Date (From)"
                                 Format="dd-MMM-yyyy"
-                                Placeholder="Registered (From)"
-                                @bind-Value="SearchViewModel.RegisteredDate1"
-                                class="form-control" />
+                                @bind-Value="SearchViewModel.RegisteredDate1" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtRegDate2"
                                 Label="Registration Date (To)"
                                 Format="dd-MMM-yyyy"
-                                Placeholder="Registered (To)"
                                 @bind-Value="SearchViewModel.RegisteredDate2" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtPurchDate1"
                                 Label="Purchased Date (From)"
                                 Format="dd-MMM-yyyy"
-                                Placeholder="Purchased (From)"
                                 @bind-Value="SearchViewModel.PurchasedDate1" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtPurchDate2"
                                 Label="Purchased Date (To)"
                                 Format="dd-MMM-yyyy"
-                                Placeholder="Purchased (To)"
                                 @bind-Value="SearchViewModel.PurchasedDate2" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtAddDate1"
                                 Label="Date Added (From)"
                                 Format="dd-MMM-yyyy"
-                                Placeholder="Date Added (From)"
                                 @bind-Value="SearchViewModel.AddDate1" />
         </div>
         <div class="col-md-3">
-                <FormattedDateInput Id="dtAddDate2"
-                                    Label="Date Added (To)"
-                                    Format="dd-MMM-yyyy"
-                                    Placeholder="Date Added (To)"
-                                    @bind-Value="SearchViewModel.AddDate2" />
+            <FormattedDateInput Id="dtAddDate2"
+                                Label="Date Added (To)"
+                                Format="dd-MMM-yyyy"
+                                @bind-Value="SearchViewModel.AddDate2" />
         </div>
 
         <!-- ================= References ================= -->
@@ -169,86 +164,5 @@
 
 @if (ShowAssetStatus)
 {
-    <SearchAssetStatus OnClosed="OnAssetStatusSelected" />
-}
-
-@code {
-    public SearchVM SearchViewModel { get; set; } = new();
-    public SearchModel SearchModel { get; set; } = new();
-
-    public bool ShowAssetClasses { get; set; }
-    public bool ShowLocations { get; set; }
-    public bool ShowDepartment { get; set; }
-    public bool ShowAssetStatus { get; set; }
-
-    // Titles shown on the picker buttons
-    private string? SelectedClassTitle { get; set; }
-    private string? SelectedLocationTitle { get; set; }
-    private string? SelectedDepartmentTitle { get; set; }
-    private string? SelectedStatusTitle { get; set; }
-
-    protected override void OnInitialized()
-    {
-        SearchModel = new SearchModel(dbContext);
-    }
-
-    private async Task HandleSearch()
-    {
-        SearchModel.SearchResults = await SearchModel.SearchAsync(SearchViewModel);
-    }
-
-    private void ResetForm()
-    {
-        SearchViewModel = new SearchVM();
-        SelectedClassTitle = null;
-        SelectedLocationTitle = null;
-        SelectedDepartmentTitle = null;
-        SelectedStatusTitle = null;
-        SearchModel.SearchResults = new();
-    }
-
-    private void OnClassSelected(int? classId)
-    {
-        ShowAssetClasses = false;
-        if (classId.HasValue)
-        {
-            SearchViewModel.ClassID = classId.Value;
-            // TODO: resolve title from dbContext / cache
-            SelectedClassTitle = $"#{classId.Value}";
-        }
-    }
-
-    private void OnLocationSelected(int? locationId)
-    {
-        ShowLocations = false;
-        if (locationId.HasValue)
-        {
-            SearchViewModel.LocationID = locationId.Value;
-            SelectedLocationTitle = $"#{locationId.Value}";
-        }
-    }
-
-    private void OnDepartmentSelected(int? departmentId)
-    {
-        ShowDepartment = false;
-        if (departmentId.HasValue)
-        {
-            SearchViewModel.DepartmentID = departmentId.Value;
-            SelectedDepartmentTitle = $"#{departmentId.Value}";
-        }
-    }
-
-    private void OnAssetStatusSelected(List<int>? assetStatusIds)
-    {
-        ShowAssetStatus = false;
-        if (assetStatusIds?.Any() == true)
-        {
-            // SearchViewModel.AssetStatusIDs = assetStatusIds;
-            SelectedStatusTitle = $"{assetStatusIds.Count} selected";
-        }
-        else
-        {
-            SelectedStatusTitle = null;
-        }
-    }
+    <SearchAssetStatus OnClosed="OnAssetStatusSelected" SelectedIds="@SearchViewModel.AssetStateIDs" />
 }

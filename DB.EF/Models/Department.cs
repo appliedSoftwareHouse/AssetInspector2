@@ -11,9 +11,13 @@ public partial class Department
 
     public int? Code { get; set; }
 
-    public string Name { get; set; }
+    public string Title { get; set; }
 
-    public string NameAR { get; set; }
+    public string TitleAR { get; set; }
 
     public string Remarks { get; set; }
+
+    public int? ParentID { get; set; }
+
+    public int? ManagerID { get; set; }
 }

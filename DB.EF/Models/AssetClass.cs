@@ -23,7 +23,7 @@ public partial class AssetClass
 
     public int? RefID { get; set; }
 
-    public string Refcide { get; set; }
+    public string Refcode { get; set; }
 
     public bool? IsActive { get; set; }
 

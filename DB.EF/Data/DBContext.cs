@@ -20,6 +20,8 @@ public partial class DBContext : DbContext
 
     public virtual DbSet<AssetClassExt> AssetClassExts { get; set; }
 
+    public virtual DbSet<AssetStatus> AssetStatuses { get; set; }
+
     public virtual DbSet<AssetsProperty> AssetsProperties { get; set; }
 
     public virtual DbSet<Department> Departments { get; set; }
@@ -64,7 +66,7 @@ public partial class DBContext : DbContext
             entity.Property(e => e.AddDate).HasColumnType("datetime");
             entity.Property(e => e.Code).HasMaxLength(50);
             entity.Property(e => e.LangCode).HasMaxLength(50);
-            entity.Property(e => e.Refcide).HasMaxLength(50);
+            entity.Property(e => e.Refcode).HasMaxLength(50);
             entity.Property(e => e.UpdateOn).HasColumnType("datetime");
         });
 
@@ -76,6 +78,19 @@ public partial class DBContext : DbContext
             entity.Property(e => e.CustomValue1).HasMaxLength(50);
             entity.Property(e => e.CustomValue2).HasMaxLength(50);
             entity.Property(e => e.CustomValue3).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<AssetStatus>(entity =>
+        {
+            entity.ToTable("AssetStatus");
+
+            entity.Property(e => e.ID).ValueGeneratedNever();
+            entity.Property(e => e.Code)
+                .HasMaxLength(10)
+                .IsFixedLength();
+            entity.Property(e => e.Remarks).HasMaxLength(50);
+            entity.Property(e => e.Title).HasMaxLength(50);
+            entity.Property(e => e.TitleAR).HasMaxLength(50);
         });
 
         modelBuilder.Entity<AssetsProperty>(entity =>
@@ -96,8 +111,10 @@ public partial class DBContext : DbContext
         modelBuilder.Entity<Department>(entity =>
         {
             entity.Property(e => e.ID).ValueGeneratedNever();
-            entity.Property(e => e.Name).HasMaxLength(50);
-            entity.Property(e => e.NameAR).HasMaxLength(50);
+            entity.Property(e => e.Title)
+                .IsRequired()
+                .HasMaxLength(50);
+            entity.Property(e => e.TitleAR).HasMaxLength(50);
         });
 
         modelBuilder.Entity<Employee>(entity =>

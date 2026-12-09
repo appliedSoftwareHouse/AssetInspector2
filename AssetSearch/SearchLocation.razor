@@ -1,8 +1,241 @@
-﻿<h3>SearchLocation</h3>
+﻿@* FileName: SearchLocation.razor *@
+
+@inject DBContext dbContext
+@inject DBContextClass dbCore
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject IHttpContextAccessor HttpContextAccessor
 
 @code {
     [Parameter] public EventCallback<int?> OnClosed { get; set; }
+    private bool IsArabic => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
 
+<div class="modal fade show d-block fade-bg" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
 
+            <div class="modal-header title-color">
+                <h5 class="modal-title title-color">Select Asset Location</h5>
+                <button type="button" class="btn-close" @onclick="Cancel"></button>
+            </div>
 
+            <div class="modal-body p-0"
+                 tabindex="0"
+                 @onkeydown="HandleKeyDown"
+                 @onkeydown:preventDefault="true"
+                 @ref="_keyContainer">
+
+                @if (_loading)
+                {
+                    <p class="p-3">Loading...</p>
+                }
+                else if (Locations.Count == 0)
+                {
+                    <p class="text-muted p-3">No asset locations found.</p>
+                }
+                else
+                {
+                    <div class="row g-0">
+
+                        <!-- LEFT -->
+                        <div class="col-md-5 border-end">
+
+                            <div class="d-flex align-items-center px-3 pt-1 pb-1 mb-2 left-title-panel"
+                                 style="height:40px">
+
+                                <h6 class="text-muted mb-0 flex-grow-1">Hierarchy</h6>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary me-1 btn-color"
+                                        title="Go up"
+                                        @onclick="MovePrev"
+                                        disabled="@(!CanMovePrev())">
+                                    <i class="bi bi-arrow-up"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary me-1 btn-color"
+                                        title="Go down"
+                                        @onclick="MoveNext"
+                                        disabled="@(!CanMoveNext())">
+                                    <i class="bi bi-arrow-down"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary me-1 btn-color"
+                                        title="Expand selected node"
+                                        @onclick="ExpandSelected"
+                                        disabled="@(!CanExpandSelected())">
+                                    <i class="bi bi-node-plus"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary me-1 btn-color"
+                                        title="Expand all"
+                                        @onclick="ExpandAll">
+                                    <i class="bi bi-arrows-expand"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary btn-color"
+                                        title="Collapse all"
+                                        @onclick="CollapseAll">
+                                    <i class="bi bi-arrows-collapse"></i>
+                                </button>
+                            </div>
+
+                            <div class="px-3 pb-3 tree-scroll-container"
+                                 @ref="_treeScrollContainer">
+
+                                @foreach (var root in Roots)
+                                {
+                                    @RenderNode(root, 0)
+                                }
+                            </div>
+                        </div>
+
+                        <!-- RIGHT -->
+                        <div class="col-md-7">
+
+                            <h6 class="text-muted px-3 pt-2 pb-1 mb-2 right-title-panel">
+                                Children of: <strong>@(SelectedNode?.Title ?? "—")</strong>
+                            </h6>
+
+                            <div class="px-3 pb-3 children-scroll-container">
+
+                                @if (SelectedChildren.Count == 0)
+                                {
+                                    <p class="text-muted small">No children.</p>
+                                }
+                                else
+                                {
+                                    <div class="row row-cols-1 row-cols-md-2 g-2">
+
+                                        @foreach (var child in SelectedChildren)
+                                        {
+                                            var hasChildren = ChildrenOf(child.ID).Any();
+                                            var isSelected = child.ID == _selectedId;
+
+                                            <div class="col bg-light">
+
+                                                <div class="card h-100 shadow-sm @(isSelected ? "border-primary border-2" : "") child-card"
+                                                     @onclick="() => DrillInto(child)">
+
+                                                    <div class="row g-0 h-100">
+
+                                                        <!-- LEFT: Image -->
+                                                        <div class="col-4">
+                                                            <img src="@child.ImagePath"
+                                                                 class="child-card-image" />
+                                                        </div>
+
+                                                        <!-- RIGHT: Content -->
+                                                        <div class="col-8">
+                                                            <div class="card-body p-2 d-flex flex-column h-100">
+
+                                                                <div class="d-flex align-items-start mb-1">
+                                                                    <i class="bi @(hasChildren ? "bi-folder2-open" : "bi-folder2") text-warning me-1 child-folder-icon"></i>
+
+                                                                    <span class="fw-semibold small flex-grow-1">
+                                                                        @child.Title
+                                                                    </span>
+
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-success py-0 px-1 ms-1"
+                                                                            title="Select this location"
+                                                                            @onclick="() => SelectChild(child)"
+                                                                            @onclick:stopPropagation="true">
+                                                                        <i class="bi bi-check2"></i>
+                                                                    </button>
+                                                                </div>
+
+                                                                <div class="text-muted child-info mt-auto pb-1">
+                                                                    ID: @child.ID
+
+                                                                    @if (hasChildren)
+                                                                    {
+                                                                        <span class="ms-1">• @ChildrenOf(child.ID).Count() child(ren)</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <span class="ms-1">• leaf</span>
+                                                                    }
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @onclick="Cancel">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        @onclick="Confirm"
+                        disabled="@(_selectedId == null)">
+                    Select
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    private RenderFragment RenderNode(ListObject node, int depth) => @<text>
+        @{
+            var children = ChildrenOf(node.ID).ToList();
+            var hasChildren = children.Count > 0;
+            var isExpanded = _expandedIds.Contains(node.ID);
+            var isSelected = _selectedId == node.ID;
+        }
+
+        <div class="tree-node"
+             id="tree-node-@node.ID"
+             style="padding-left: @(depth * 16)px;">
+
+            @if (hasChildren)
+            {
+                <button type="button"
+                        class="btn btn-sm btn-link p-0 me-1 text-decoration-none"
+                        @onclick="() => ToggleExpand(node.ID)"
+                        @onclick:stopPropagation="true">
+                    <i class="bi @(isExpanded ? "bi-chevron-down" : "bi-chevron-right")"></i>
+                </button>
+            }
+            else
+            {
+                <span class="me-1 tree-node-spacer"></span>
+            }
+
+            <span class="flex-grow-1 @(isSelected ? "fw-bold text-primary bg-primary-subtle rounded px-1" : "") tree-node-title"
+                  @onclick="() => SelectNode(node)">
+                @node.Title
+            </span>
+
+        </div>
+
+        @if (hasChildren && isExpanded)
+        {
+            @foreach (var child in children)
+            {
+                @RenderNode(child, depth + 1)
+            }
+        }
+    </text>;
 }

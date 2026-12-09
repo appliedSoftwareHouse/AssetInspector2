@@ -1,5 +1,101 @@
-﻿<h3>SearchAssetStatus</h3>
+﻿@* FileName: SearchAssetStatus.razor *@
+@using DB.EF.Data
+@using DB.EF.Models
+@using System.Globalization
+@inject DBContext dbContext
 
 @code {
-    [Parameter] public EventCallback<List<int>?> OnClosed { get; set; }
+    /// <summary>IDs to preload on the right when the modal opens (edit mode).</summary>
+    [Parameter] public List<int>? SelectedIds { get; set; }
+
+    [Parameter] public EventCallback<HashSet<int>> OnClosed { get; set; }
+}
+
+<div class="modal fade show d-block fade-bg modal-fade-color" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header title-color">
+                <h5 class="modal-title title-color">Select Asset Status</h5>
+                <button type="button" class="btn-close" @onclick="Cancel"></button>
+            </div>
+
+            <div class="modal-body p-0">
+
+                @if (_loading)
+                {
+                    <p class="p-3">Loading...</p>
+                }
+                else
+                {
+                    <div class="row g-0">
+                        <!-- LEFT -->
+                        <div class="col-md-5 border-end">
+                            <h6 class="text-muted px-3 pt-2 pb-1 mb-2 left-title-panel">Available</h6>
+                            <div class="px-3 pb-3 status-list-scroll">
+                                <select multiple size="14"
+                                        class="form-select listbox"
+                                        @onchange="OnLeftSelectionChanged">
+                                    @foreach (var s in _left)
+                                    {
+                                        <option value="@s.Id"
+                                                selected="@(_leftSelected.Contains(s.Id))"
+                                                @ondblclick="() => AddOne(s)">
+                                            @s.Name
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- MIDDLE -->
+                        <div class="col-md-2 d-flex flex-column justify-content-center align-items-center gap-2 border-end">
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100" @onclick="AddAll" disabled="@(!_left.Any())">
+                                Add All »
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100" @onclick="Add" disabled="@(!_leftSelected.Any())">
+                                Add »
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100" @onclick="Remove" disabled="@(!_rightSelected.Any())">
+                                « Remove
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100" @onclick="RemoveAll" disabled="@(!_right.Any())">
+                                « Remove All
+                            </button>
+                        </div>
+
+                        <!-- RIGHT -->
+                        <div class="col-md-5">
+                            <h6 class="text-muted px-3 pt-2 pb-1 mb-2 right-title-panel">Selected</h6>
+                            <div class="px-3 pb-3 status-list-scroll">
+                                <select multiple size="14"
+                                        class="form-select listbox"
+                                        @onchange="OnRightSelectionChanged">
+                                    @foreach (var s in _right)
+                                    {
+                                        <option value="@s.Id"
+                                                selected="@(_rightSelected.Contains(s.Id))"
+                                                @ondblclick="() => RemoveOne(s)">
+                                            @s.Name
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+                <button type="button" class="btn btn-primary" @onclick="Confirm">Select</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+   
 }
