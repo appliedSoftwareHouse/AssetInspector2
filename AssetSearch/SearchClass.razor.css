@@ -1,0 +1,106 @@
+﻿/* Buttons & Titles */
+.btn-color {
+    background-color: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+    transition: background-color 0.15s ease-in-out;
+}
+
+    .btn-color:hover {
+        background-color: #e0e7ff;
+    }
+
+.title-color {
+    background-color: #eef2ff;
+    color: #4338ca;
+}
+
+.fade-bg {
+    background: rgba(15, 23, 42, 0.5); /* Slate-tinted overlay */
+}
+
+/* Panel Headers */
+.left-title-panel {
+    background-color: #eef2ff;
+    color: #4338ca;
+    border-bottom: 1px solid #c7d2fe;
+    height: 40px;
+}
+
+.right-title-panel {
+    background-color: #f8fafc;
+    color: #1e293b;
+    border-bottom: 1px solid #e2e8f0;
+    height: 40px;
+}
+
+/* Left and right panels */
+.tree-scroll-container,
+.children-scroll-container {
+    height: 450px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: #ffffff;
+}
+
+/* Hierarchy node */
+.tree-node {
+    display: flex;
+    align-items: center;
+    padding: 4px 8px;
+    color: #1e293b;
+    border-radius: 4px;
+    transition: background-color 0.15s ease;
+}
+
+    .tree-node:hover {
+        background-color: #f1f5f9;
+    }
+
+.tree-node-title {
+    cursor: pointer;
+}
+
+.tree-node-spacer {
+    width: 1.2rem;
+    display: inline-block;
+}
+
+/* Child cards */
+.child-card {
+    cursor: pointer;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #1e293b;
+    transition: all 0.15s ease-in-out;
+}
+
+    .child-card:hover {
+        background-color: #f8fafc;
+        border-color: #c7d2fe;
+    }
+
+.child-card-image {
+    width: 70px;
+    height: 70px;
+    min-width: 70px;
+    min-height: 70px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 15%;
+    padding: 3px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    margin: 5px;
+}
+
+.child-folder-icon {
+    font-size: 1rem;
+    line-height: 1.2;
+    color: #4338ca;
+}
+
+.child-info {
+    font-size: 0.75rem;
+    color: #64748b;
+}

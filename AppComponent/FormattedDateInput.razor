@@ -1,0 +1,116 @@
+﻿@inherits InputBase<DateTime?>
+@inject IJSRuntime JS
+
+<div class="input-group mb-1">
+    <div class="form-floating flex-grow-1">
+        <input type="text"
+               @bind="CurrentValue"
+               @bind:format="@Format"
+               @bind:event="oninput"
+               class="@GetInputCssClass()"
+               id="@Id"
+               placeholder="@Placeholder"
+               style="border-top-right-radius: 0; border-bottom-right-radius: 0;"
+               @attributes="AdditionalAttributes" />
+        <label for="@Id">@Label</label>
+    </div>
+
+    <!-- FIX 1: Added the custom class here -->
+    <button class="btn custom-calendar-btn" type="button" @onclick="OpenNativePicker">
+        <i class="bi bi-calendar3"></i>
+    </button>
+
+    <input type="date"
+           id="@($"native_{Id}")"
+           style="position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;"
+           @onchange="OnNativeDateChange" />
+</div>
+
+@code {
+    [Parameter] public string Format { get; set; } = "dd-MM-yyyy";
+    [Parameter] public string Label { get; set; } = string.Empty;
+    [Parameter] public string Placeholder { get; set; } = " ";
+    [Parameter] public string Id { get; set; } = Guid.NewGuid().ToString();
+
+    private string GetInputCssClass()
+    {
+        var classList = new List<string> { "form-control" };
+
+        // FIX 2: Prevent duplicate "form-control" classes if the user passes it in
+        if (AdditionalAttributes != null && AdditionalAttributes.TryGetValue("class", out var additionalClasses))
+        {
+            var extraClasses = additionalClasses.ToString();
+            if (!extraClasses.Contains("form-control"))
+            {
+                classList.Add(extraClasses);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(CssClass))
+        {
+            classList.Add(CssClass);
+        }
+
+        return string.Join(" ", classList.Where(c => !string.IsNullOrWhiteSpace(c)));
+    }
+
+    private async Task OpenNativePicker()
+    {
+        var nativeId = $"native_{Id}";
+        var isoDate = Value != default ? Value?.ToString("yyyy-MM-dd") : "";
+
+        var js = $@"
+            (function() {{
+                var el = document.getElementById('{nativeId}');
+                if (el) {{
+                    el.value = '{isoDate}';
+                    if (el.showPicker) {{
+                        el.showPicker();
+                    }} else {{
+                        el.click();
+                    }}
+                }}
+            }})();
+        ";
+
+        await JS.InvokeVoidAsync("eval", js);
+    }
+
+    private void OnNativeDateChange(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), out var selectedDate))
+        {
+            CurrentValue = selectedDate;
+        }
+    }
+
+    protected override string FormatValueAsString(DateTime? value)
+    {
+        return value?.ToString(Format) ?? "";
+    }
+
+    protected override bool TryParseValueFromString(string? value, out DateTime? result, out string? validationErrorMessage)
+    {
+
+
+        validationErrorMessage = null;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            result = default;
+            return false;
+        }
+
+        if (DateTime.TryParseExact(value, Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+        {
+            result = parsed;      // DateTime → DateTime? (implicit)
+            return true;
+        }
+
+        result = null;
+        return false;
+    }
+}
+
+
+
+      

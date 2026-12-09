@@ -15,7 +15,7 @@ namespace DB.EF
 
             // 1) Factory — for Blazor components, background jobs, anything that needs
             //    short-lived contexts (avoids the "DbContext is not thread-safe" trap).
-            services.AddDbContextFactory<Web2Context>(options =>
+            services.AddDbContextFactory<DBContext>(options =>
                 options.UseSqlServer(connectionString, sql =>
                 {
                     sql.EnableRetryOnFailure();
@@ -24,8 +24,8 @@ namespace DB.EF
                 lifetime: ServiceLifetime.Scoped); // <-- important for Blazor Server
 
             // 2) Scoped context for repositories/APIs — resolved from the factory
-            services.AddScoped<Web2Context>(sp =>
-                sp.GetRequiredService<IDbContextFactory<Web2Context>>().CreateDbContext());
+            services.AddScoped<DBContext>(sp =>
+                sp.GetRequiredService<IDbContextFactory<DBContext>>().CreateDbContext());
 
             return services;
         }

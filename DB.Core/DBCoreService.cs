@@ -33,8 +33,8 @@ namespace DB.EF
                 return new DBContextClass(cs, name, userProfile);
             });
 
-            services.AddScoped<Operation>(sp =>
-                new Operation(sp.GetRequiredService<DBContextClass>()));
+            //services.AddScoped<Operation>(sp =>
+            //    new Operation(sp.GetRequiredService<DBContextClass>()));
 
             services.AddScoped<MigrationService>(sp =>
                 new MigrationService(

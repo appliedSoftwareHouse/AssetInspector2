@@ -1,9 +1,9 @@
 ﻿@using DB.EF.Data
 @using DB.EF.Models
-@inject Web2Context dbContext
+@inject DBContext dbContext
 
 @code {
-    [Parameter] public EventCallback<bool> OnClosed { get; set; }
+    [Parameter] public EventCallback<int?> OnClosed { get; set; }
 
     private Department? Selected;
 

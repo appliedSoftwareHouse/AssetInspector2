@@ -46,4 +46,8 @@ public partial class Asset
     public string RefCode { get; set; }
 
     public string Notes { get; set; }
+
+    public virtual SystemTransaction AddTrancactionNavigation { get; set; }
+
+    public virtual SystemTransaction UpdateTransactionNavigation { get; set; }
 }

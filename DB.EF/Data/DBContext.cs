@@ -7,9 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DB.EF.Data;
 
-public partial class Web2Context : DbContext
+public partial class DBContext : DbContext
 {
-    public Web2Context(DbContextOptions<Web2Context> options)
+    public DBContext(DbContextOptions<DBContext> options)
         : base(options)
     {
     }
@@ -48,6 +48,14 @@ public partial class Web2Context : DbContext
             entity.Property(e => e.PurchasedDate).HasColumnType("datetime");
             entity.Property(e => e.RefCode).HasMaxLength(50);
             entity.Property(e => e.RegisteredDate).HasColumnType("datetime");
+
+            entity.HasOne(d => d.AddTrancactionNavigation).WithMany(p => p.AssetAddTrancactionNavigations)
+                .HasForeignKey(d => d.AddTrancaction)
+                .HasConstraintName("FK_Assets_SystemTransaction_Add");
+
+            entity.HasOne(d => d.UpdateTransactionNavigation).WithMany(p => p.AssetUpdateTransactionNavigations)
+                .HasForeignKey(d => d.UpdateTransaction)
+                .HasConstraintName("FK_Assets_SystemTransaction_Update");
         });
 
         modelBuilder.Entity<AssetClass>(entity =>

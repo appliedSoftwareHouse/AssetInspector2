@@ -5,23 +5,25 @@ namespace DB.Core
 {
     public class Operation
     {
-        public DBContextClass db { get; set; }
-
-
-
-        public Operation(DBContextClass _db)
+        private SqlConnection Connection;
+        private SqlCommand Command;
+        private string dbName;
+        
+        public Operation(SqlConnection connection, string _dbName)
         {
-            db = _db;
+            Connection = connection;
+            Command = new();
+            dbName = _dbName;
         }
 
         public void Error(string message, string source, string methodName,
                   string appName = "Unknown", string appUser = "System")
         {
             using (var cmd = new SqlCommand(
-                        @"INSERT INTO [dbo].[ErrorLogs]
+                        $@"INSERT INTO [{dbName}].[dbo].[ErrorLogs]
                       ([ErrorDateTime], [Message], [StackTrace], [InnerException],[ExceptionType], [Source], [MethodName], [AppName], [AppUser])
                         VALUES (@ErrorDateTime, @Message, NULL, NULL, NULL, @Source, @MethodName, @AppName, @AppUser)",
-                        db.Connection))
+                        Connection))
             {
                 cmd.Parameters.Add("@ErrorDateTime", SqlDbType.DateTime2).Value = DateTime.UtcNow;
                 cmd.Parameters.Add("@Message", SqlDbType.NVarChar, -1).Value = message ?? (object)DBNull.Value;
@@ -37,15 +39,15 @@ namespace DB.Core
         public void Error(Exception ex, string source, string methodName,
                   string appName = "Unknown", string appUser = "System")
         {
-            if (ex == null || db?.Connection == null) return;
+            if (ex == null || Connection == null) return;
 
             using (var cmd = new SqlCommand(
-                $@"INSERT INTO [{db.DbName}].[dbo].[ErrorLogs]
+                $@"INSERT INTO [{dbName}].[dbo].[ErrorLogs]
                 ([ErrorDateTime], [Message], [StackTrace], [InnerException],
                 [ExceptionType], [Source], [MethodName], [AppName], [AppUser])
                 VALUES (@ErrorDateTime, @Message, @StackTrace, @InnerException,
                 @ExceptionType, @Source, @MethodName, @AppName, @AppUser)",
-                db.Connection))
+                Connection))
             {
                 cmd.Parameters.Add("@ErrorDateTime", SqlDbType.DateTime2).Value = DateTime.UtcNow;
                 cmd.Parameters.Add("@Message", SqlDbType.NVarChar, -1).Value = (object)ex.Message ?? DBNull.Value;

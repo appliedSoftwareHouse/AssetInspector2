@@ -10,8 +10,9 @@ namespace DB.Core
         public SqlCommand Command;
         public string DbName { get; set; }
         public UserProfile UserProfile { get; set; }
+        public Operation dbOperation { get; set; }
 
-        
+
         #region Constructor
         public DBContextClass(string connectionString, string dbName, UserProfile _userProfile)
         {
@@ -19,8 +20,19 @@ namespace DB.Core
             Command = new("", Connection);
             DbName = dbName;
             UserProfile = _userProfile;
+            dbOperation = new(Connection, DbName);
         }
         #endregion
+
+        #region Error Handling
+        public void Error(Exception ex, string source, string methodName, string appName = "Unknown", string appUser = "System")
+        => dbOperation.Error(ex, source, methodName, appName, "System");
+
+        public void Error(string message, string source, string methodName, string appName = "Unknown", string appUser = "System")
+            => dbOperation.Error(message, source, methodName, appName, appUser);
+
+        #endregion
+
 
         #region Connection Status checker
         public bool IsConnected => Is_Connected();

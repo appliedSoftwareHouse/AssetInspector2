@@ -15,7 +15,7 @@ namespace Web.Components.Pages.Login
 
         private CreateDB CreateDb { get; set; }
 
-        public LoginModel UserLogin { get; set; } = new();
+        public LoginModel UserLogin { get; set; } = new() { UserID="Admin", Password="123456", RememberMe=true };
 
         protected override void OnInitialized()
         {

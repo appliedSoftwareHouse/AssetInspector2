@@ -16,4 +16,8 @@ public partial class SystemTransaction
     public int TransactionByUserID { get; set; }
 
     public int TransactionType { get; set; }
+
+    public virtual ICollection<Asset> AssetAddTrancactionNavigations { get; set; } = new List<Asset>();
+
+    public virtual ICollection<Asset> AssetUpdateTransactionNavigations { get; set; } = new List<Asset>();
 }

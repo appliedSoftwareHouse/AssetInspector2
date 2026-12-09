@@ -4,6 +4,7 @@
   </Folder>
   <Folder Name="/Common/">
     <Project Path="AppAuth/AppAuth.csproj" />
+    <Project Path="AppComponent/AppComponents.csproj" Id="2b240d2d-4f30-494e-8d9f-ac7a48e56f23" />
     <Project Path="AppConfig/AppConfig.csproj" Id="b6e5a278-0e1f-49c7-a429-5a3d857c7219" />
     <Project Path="AppEnums/AppEnums.csproj" Id="5f8d8845-da20-4932-98c6-ad945d73010d" />
     <Project Path="AppMenus/AppMenus.csproj" Id="316a7841-d432-4e85-aeeb-f8e5f5b2f861" />

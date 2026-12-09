@@ -1,207 +1,254 @@
-﻿@using DB.EF.Data
+﻿@* FileName: SearchForm.razor *@
+
+@using AppComponents
+@using DB.EF.Data
+@using LanguagePack
 @using Microsoft.AspNetCore.Components.Forms
 
-@inject Web2Context dbContext 
+@inject DBContext dbContext
+@inject Translator L
 
+<EditForm Model="@SearchViewModel" OnValidSubmit="@HandleSearch">
+    <DataAnnotationsValidator />
 
+    <div class="row g-3">
+
+        <!-- ================= Basic identity ================= -->
+        <div class="col-12">
+            <h6 class="text-muted border-bottom pb-1 mb-0">Identity</h6>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Asset ID</label>
+            <InputNumber class="form-control" @bind-Value="SearchViewModel.ID" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Asset Code</label>
+            <InputText class="form-control" @bind-Value="SearchViewModel.AssetCode" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Asset Name</label>
+            <InputText class="form-control" @bind-Value="SearchViewModel.Name" />
+        </div>
+
+        <!-- ================= Dates ================= -->
+        <div class="col-12 mt-2">
+            <h6 class="text-muted border-bottom pb-1 mb-0">Dates</h6>
+        </div>
+
+        <div class="col-md-3">
+            <FormattedDateInput Id="dtRegDate1"
+                                Label="Registration Date (From)"
+                                Format="dd-MMM-yyyy"
+                                Placeholder="Registered (From)"
+                                @bind-Value="SearchViewModel.RegisteredDate1"
+                                class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <FormattedDateInput Id="dtRegDate2"
+                                Label="Registration Date (To)"
+                                Format="dd-MMM-yyyy"
+                                Placeholder="Registered (To)"
+                                @bind-Value="SearchViewModel.RegisteredDate2" />
+        </div>
+        <div class="col-md-3">
+            <FormattedDateInput Id="dtPurchDate1"
+                                Label="Purchased Date (From)"
+                                Format="dd-MMM-yyyy"
+                                Placeholder="Purchased (From)"
+                                @bind-Value="SearchViewModel.PurchasedDate1" />
+        </div>
+        <div class="col-md-3">
+            <FormattedDateInput Id="dtPurchDate2"
+                                Label="Purchased Date (To)"
+                                Format="dd-MMM-yyyy"
+                                Placeholder="Purchased (To)"
+                                @bind-Value="SearchViewModel.PurchasedDate2" />
+        </div>
+        <div class="col-md-3">
+            <FormattedDateInput Id="dtAddDate1"
+                                Label="Date Added (From)"
+                                Format="dd-MMM-yyyy"
+                                Placeholder="Date Added (From)"
+                                @bind-Value="SearchViewModel.AddDate1" />
+        </div>
+        <div class="col-md-3">
+                <FormattedDateInput Id="dtAddDate2"
+                                    Label="Date Added (To)"
+                                    Format="dd-MMM-yyyy"
+                                    Placeholder="Date Added (To)"
+                                    @bind-Value="SearchViewModel.AddDate2" />
+        </div>
+
+        <!-- ================= References ================= -->
+        <div class="col-12 mt-2">
+            <h6 class="text-muted border-bottom pb-1 mb-0">References</h6>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Reference ID</label>
+            <InputNumber class="form-control" @bind-Value="SearchViewModel.RefID" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Reference Code</label>
+            <InputText class="form-control" @bind-Value="SearchViewModel.RefCode" />
+        </div>
+
+        <!-- ================= Classification pickers ================= -->
+        <div class="col-12 mt-2">
+            <h6 class="text-muted border-bottom pb-1 mb-0">Classification</h6>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Asset Class</label>
+            <button type="button"
+                    class="btn btn-outline-primary w-100 text-start text-truncate"
+                    @onclick="() => ShowAssetClasses = true">
+                <i class="bi bi-plus-circle me-1"></i>
+                @(SelectedClassTitle ?? "Select Asset Class")
+            </button>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Location</label>
+            <button type="button"
+                    class="btn btn-outline-primary w-100 text-start text-truncate"
+                    @onclick="() => ShowLocations = true">
+                <i class="bi bi-plus-circle me-1"></i>
+                @(SelectedLocationTitle ?? "Select Location")
+            </button>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Department</label>
+            <button type="button"
+                    class="btn btn-outline-primary w-100 text-start text-truncate"
+                    @onclick="() => ShowDepartment = true">
+                <i class="bi bi-plus-circle me-1"></i>
+                @(SelectedDepartmentTitle ?? "Select Department")
+            </button>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Asset Status</label>
+            <button type="button"
+                    class="btn btn-outline-primary w-100 text-start text-truncate"
+                    @onclick="() => ShowAssetStatus = true">
+                <i class="bi bi-plus-circle me-1"></i>
+                @(SelectedStatusTitle ?? "Select Status")
+            </button>
+        </div>
+
+        <!-- ================= Actions ================= -->
+        <div class="col-12 mt-4 pt-3 border-top d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-search me-1"></i> Search
+            </button>
+            <button type="button" class="btn btn-outline-secondary px-4" @onclick="ResetForm">
+                Reset
+            </button>
+        </div>
+
+    </div>
+</EditForm>
+
+@if (ShowAssetClasses)
+{
+    <SearchClass OnClosed="OnClassSelected" />
+}
+
+@if (ShowLocations)
+{
+    <SearchLocation OnClosed="OnLocationSelected" />
+}
+
+@if (ShowDepartment)
+{
+    <SearchDepartment OnClosed="OnDepartmentSelected" />
+}
+
+@if (ShowAssetStatus)
+{
+    <SearchAssetStatus OnClosed="OnAssetStatusSelected" />
+}
 
 @code {
-    public SearchVM searchModel { get; set; } = new();
+    public SearchVM SearchViewModel { get; set; } = new();
+    public SearchModel SearchModel { get; set; } = new();
 
-    public List<ListObject> AssetClasses { get; set; } = [];
-    public List<ListObject> Locations { get; set; } = [];
-    public List<ListObject> Departments { get; set; } = [];
-    public List<ListObject> AssetStates { get; set; } = [];
+    public bool ShowAssetClasses { get; set; }
+    public bool ShowLocations { get; set; }
+    public bool ShowDepartment { get; set; }
+    public bool ShowAssetStatus { get; set; }
 
-    public bool ShowAssetClasses { get; set; } = false;
-    public bool ShowLocations { get; set; } = false;
+    // Titles shown on the picker buttons
+    private string? SelectedClassTitle { get; set; }
+    private string? SelectedLocationTitle { get; set; }
+    private string? SelectedDepartmentTitle { get; set; }
+    private string? SelectedStatusTitle { get; set; }
 
     protected override void OnInitialized()
     {
-        //Departments = dbContext.Departments.Select(d => new ListObject { ID = d.ID, ParentID = 0, Title = d.Name }).ToList();
-        //AssetClasses = dbContext.AssetClasses.Select(ac => new ListObject { ID = ac.ID, ParentID = ac.ParentID ?? 0, Title = ac.Title }).ToList();
-        //Locations = dbContext.Locations.Select(l => new ListObject { ID = l.ID, ParentID = l.ParentID ?? 0, Title = l.Title }).ToList();
-        //AssetStates = dbContext.AssetStates.Select(e => new ListObject { ID = e.ID, ParentID = e.ParentID ?? 0, Title = e.Title }).ToList();
+        SearchModel = new SearchModel(dbContext);
     }
 
-
-
-    private void HandleSearch()
+    private async Task HandleSearch()
     {
-        throw new NotImplementedException();
-    }
-
-
-    public class ListObject
-    {
-        public int ID { get; set; }
-        public int ParentID { get; set; }
-        public string Title { get; set; } = string.Empty;
+        SearchModel.SearchResults = await SearchModel.SearchAsync(SearchViewModel);
     }
 
     private void ResetForm()
     {
-        throw new NotImplementedException();
-    }
-
-    private object ToggleState(int iD, object value)
-    {
-        throw new NotImplementedException();
+        SearchViewModel = new SearchVM();
+        SelectedClassTitle = null;
+        SelectedLocationTitle = null;
+        SelectedDepartmentTitle = null;
+        SelectedStatusTitle = null;
+        SearchModel.SearchResults = new();
     }
 
     private void OnClassSelected(int? classId)
     {
         ShowAssetClasses = false;
-
         if (classId.HasValue)
         {
-            searchModel.ClassID = classId.Value;
+            SearchViewModel.ClassID = classId.Value;
+            // TODO: resolve title from dbContext / cache
+            SelectedClassTitle = $"#{classId.Value}";
         }
     }
-}
 
+    private void OnLocationSelected(int? locationId)
+    {
+        ShowLocations = false;
+        if (locationId.HasValue)
+        {
+            SearchViewModel.LocationID = locationId.Value;
+            SelectedLocationTitle = $"#{locationId.Value}";
+        }
+    }
 
-<EditForm Model="@searchModel" OnValidSubmit="@HandleSearch">
-    <DataAnnotationsValidator />
+    private void OnDepartmentSelected(int? departmentId)
+    {
+        ShowDepartment = false;
+        if (departmentId.HasValue)
+        {
+            SearchViewModel.DepartmentID = departmentId.Value;
+            SelectedDepartmentTitle = $"#{departmentId.Value}";
+        }
+    }
 
-    <div class="row g-3">
-        <!-- Asset ID -->
-        <div class="col-md-4">
-            <label class="form-label">Asset ID</label>
-            <InputNumber class="form-control" @bind-Value="searchModel.ID" />
-        </div>
-
-        <!-- Asset Code -->
-        <div class="col-md-4">
-            <label class="form-label">Asset Code</label>
-            <InputText class="form-control" @bind-Value="searchModel.AssetCode" />
-        </div>
-
-        <!-- Asset Name -->
-        <div class="col-md-4">
-            <label class="form-label">Asset Name</label>
-            <InputText class="form-control" @bind-Value="searchModel.Name" />
-        </div>
-
-        <div class="row">
-
-        <!-- Registered Date Range -->
-        <div class="col-md-3">
-            <label class="form-label">Registered Date (From)</label>
-            <InputDate class="form-control" @bind-Value="searchModel.RegisteredDate1" />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Registered Date (To)</label>
-            <InputDate class="form-control" @bind-Value="searchModel.RegisteredDate2" />
-        </div>
-        </div>
-
-        <div class="row">
-        <!-- Purchased Date Range -->
-        <div class="col-md-3">
-            <label class="form-label">Purchased Date (From)</label>
-            <InputDate class="form-control" @bind-Value="searchModel.PurchasedDate1" />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Purchased Date (To)</label>
-            <InputDate class="form-control" @bind-Value="searchModel.PurchasedDate2" />
-        </div>
-        </div>
-
-        <div class="row">
-        <!-- Date Added Range -->
-        <div class="col-md-3">
-            <label class="form-label">Date Added (From)</label>
-            <InputDate class="form-control" @bind-Value="searchModel.AddDate1" />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Date Added (To)</label>
-            <InputDate class="form-control" @bind-Value="searchModel.AddDate2" />
-        </div>
-        </div>
-
-
-        <div class="row">
-
-        <!-- Reference ID & Code -->
-        <div class="col-md-3">
-            <label class="form-label">Reference ID</label>
-            <InputNumber class="form-control" @bind-Value="searchModel.RefID" />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Reference Code</label>
-            <InputText class="form-control" @bind-Value="searchModel.RefCode" />
-        </div>
-        </div>
-
-
-        <div class="row">
-        <!-- Asset Class Dropdown -->
-        <div class="col-md-4">
-            <button type="button" class="btn btn-primary" @onclick="() => ShowAssetClasses = true">
-                <i class="bi bi-plus-circle"></i> Asset Class
-            </button>
-            @* <label class="form-label">Asset Class</label>
-            <InputSelect class="form-select" @bind-Value="searchModel.ClassID">
-                <option value="">-- Select Class --</option>
-                @foreach (var item in AssetClasses)
-                {
-                    <option value="@item.ID">@item.Title</option>
-                }
-            </InputSelect> *@
-        </div>
-
-        <!-- Location Dropdown -->
-        <div class="col-md-4">
-            <label class="form-label">Location</label>
-            <InputSelect class="form-select" @bind-Value="searchModel.LocationID">
-                <option value="">-- Select Location --</option>
-                @foreach (var item in Locations)
-                {
-                    <option value="@item.ID">@item.Title</option>
-                }
-            </InputSelect>
-        </div>
-
-        <!-- Department Dropdown -->
-        <div class="col-md-4">
-            <label class="form-label">Department</label>
-            <InputSelect class="form-select" @bind-Value="searchModel.DepartmentID">
-                <option value="">-- Select Department --</option>
-                @foreach (var item in Departments)
-                {
-                    <option value="@item.ID">@item.Title</option>
-                }
-            </InputSelect>
-        </div>
-        </div>
-        <!-- Asset States (Multi-Select Checkboxes) -->
-        <div class="col-12">
-            <label class="form-label d-block">Asset States</label>
-            @foreach (var state in AssetStates)
-            {
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input"
-                           type="checkbox"
-                           id="state_@state.ID"
-                           checked="@(searchModel.AssetStateIDs?.Contains(state.ID) ?? false)"
-                           @onchange="@(e => ToggleState(state.ID, e.Value))" />
-                    <label class="form-check-label" for="state_@state.ID">@state.Title</label>
-                </div>
-            }
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="col-12 mt-4">
-            <button type="submit" class="btn btn-primary me-2">Search</button>
-            <button type="button" class="btn btn-secondary" @onclick="ResetForm">Reset</button>
-        </div>
-    </div>
-</EditForm>
-
-
-
-@if (ShowAssetClasses)
-{
-    <SearchClass OnClosed="OnClassSelected" />
+    private void OnAssetStatusSelected(List<int>? assetStatusIds)
+    {
+        ShowAssetStatus = false;
+        if (assetStatusIds?.Any() == true)
+        {
+            // SearchViewModel.AssetStatusIDs = assetStatusIds;
+            SelectedStatusTitle = $"{assetStatusIds.Count} selected";
+        }
+        else
+        {
+            SelectedStatusTitle = null;
+        }
+    }
 }

@@ -1,0 +1,121 @@
+﻿@inherits InputBase<int>
+
+<div class="form-floating mb-1">
+    <input type="text"
+           value="@FormattedValue"
+           @oninput="OnInput"
+           @onblur="OnBlur"
+           class="@GetInputCssClass()"
+           id="@Id"
+           placeholder="@Placeholder"
+           readonly="@ReadOnly"
+           @attributes="AdditionalAttributes" />
+    <label for="@Id">@Label</label>
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = string.Empty;
+    [Parameter] public string Placeholder { get; set; } = " ";
+    [Parameter] public string Id { get; set; } = Guid.NewGuid().ToString();
+    [Parameter] public string Format { get; set; } = "#,##0.00";
+    [Parameter] public bool ReadOnly { get; set; } = false;
+
+    private string _inputText = string.Empty;
+
+    private string FormattedValue => string.IsNullOrEmpty(_inputText)
+        ? Value.ToString(Format)
+        : _inputText;
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        var rawText = e.Value?.ToString() ?? "";
+
+        // 1. FILTER: Remove everything that is NOT a digit, a dot, or a minus sign.
+        // This instantly drops letters, spaces, and symbols.
+        var filteredText = new string(rawText.Where(c => char.IsDigit(c) || c == '.' || c == '-').ToArray());
+
+        // 2. PREVENT MULTIPLE DECIMAL POINTS (e.g., typing 1.2.3)
+        var dotIndex = filteredText.IndexOf('.');
+        if (dotIndex != -1)
+        {
+            // Remove any additional dots after the first one
+            filteredText = filteredText.Substring(0, dotIndex + 1) +
+                           filteredText.Substring(dotIndex + 1).Replace(".", "");
+        }
+
+        // 3. PREVENT MINUS SIGN IN THE WRONG PLACE (only allowed at the very start)
+        if (filteredText.Contains('-'))
+        {
+            filteredText = filteredText.Replace("-", "");
+            if (rawText.StartsWith("-"))
+            {
+                filteredText = "-" + filteredText;
+            }
+        }
+
+        // 4. PARSE AND UPDATE THE BINDING
+        if (int.TryParse(filteredText, NumberStyles.Any, CultureInfo.InvariantCulture, out var result))
+        {
+            if (result != Value)
+            {
+                _inputText = null!; // Clear custom text to trigger formatting on next render
+                CurrentValue = result;
+                await ValueChanged.InvokeAsync(result);
+            }
+            else
+            {
+                _inputText = filteredText; // Keep exactly what they typed
+            }
+        }
+        else
+        {
+            // If it's empty or just a minus sign, let the user keep typing
+            _inputText = filteredText;
+        }
+    }
+
+    private void OnBlur(FocusEventArgs e)
+    {
+        // When they click away, enforce the format (e.g., adding .00)
+        _inputText = null!;
+    }
+
+    private int CurrentValue
+    {
+        get => Value;
+        set => Value = value;
+    }
+
+    private string GetInputCssClass()
+    {
+        var classList = new List<string> { "form-control", "text-end" };
+
+        if (AdditionalAttributes != null && AdditionalAttributes.TryGetValue("class", out var additionalClasses))
+        {
+            classList.Add(additionalClasses.ToString()!);
+        }
+        if (!string.IsNullOrWhiteSpace(CssClass))
+        {
+            classList.Add(CssClass);
+        }
+        return string.Join(" ", classList.Where(c => !string.IsNullOrWhiteSpace(c)));
+    }
+
+    protected override string FormatValueAsString(int value)
+    {
+        return value.ToString(Format);
+    }
+
+    protected override bool TryParseValueFromString(string? value, out int result, out string? validationErrorMessage)
+    {
+        validationErrorMessage = null;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            result = 0;
+            return true;
+        }
+
+        var cleanText = value.Replace(",", "");
+        return int.TryParse(cleanText, NumberStyles.Any, CultureInfo.InvariantCulture, out result);
+    }
+}
