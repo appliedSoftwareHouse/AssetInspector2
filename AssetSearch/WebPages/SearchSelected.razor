@@ -1,0 +1,77 @@
+﻿@using AppModels
+@using static AppModels.AssetModels
+@inject DBContext dbContext
+
+@code {
+
+    [Parameter] public SearchModel SearchModel { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<SearchModel> OnSearchCompleted { get; set; }
+
+
+    private bool _loading = true;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _loading = false;
+    }
+
+    private void SetData()
+    {
+        if (SearchModel?.SearchResults == null) { return; }
+        List<AssetViewModel> AssetViewList = new();
+        SearchModel.SearchResults.ForEach(e => AssetViewList.Add(e.ToViewModel()));
+    }
+}
+
+
+if(_loading)
+{
+<p>Loadig.....</p>
+}
+
+@if (SearchModel.SearchViewResults != null)
+{
+    <div class="container">
+        <div class="row">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Iamge</th>
+                        <th>Asset Name</th>
+                        <th>Asset Tag</th>
+                        <th>Asset Class</th>
+                        <th>Location</th>
+                        <th>Department</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AssetViewModel asset in SearchModel.SearchViewResults)
+                    {
+                        <tr>
+                            <td>
+                                Show Image
+                            </td>
+                            <td>
+                                @asset.Name;
+                            </td>
+                            <td>
+                                @asset.TagsList?.FirstOrDefault()?.TagID ?? "";
+                            </td>
+                            <td>@asset.AssetClassModel.Title</td>
+                            <td>@asset.AssetLocationModel.Title</td>
+                        </tr>
+                    }
+
+
+                </tbody>
+                <tfoot></tfoot>
+            </table>
+        </div>"
+    </div>
+
+
+    <p>Getting a valid search model</p>
+}

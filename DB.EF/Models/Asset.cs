@@ -21,7 +21,7 @@ public partial class Asset
 
     public string AssetGroup { get; set; }
 
-    public int? ClassID { get; set; }
+    public int ClassID { get; set; }
 
     public int? LocationID { get; set; }
 
@@ -48,6 +48,14 @@ public partial class Asset
     public string Notes { get; set; }
 
     public virtual SystemTransaction AddTrancactionNavigation { get; set; }
+
+    public virtual ICollection<AssetTag> AssetTags { get; set; } = new List<AssetTag>();
+
+    public virtual AssetClass Class { get; set; }
+
+    public virtual Department Department { get; set; }
+
+    public virtual Location Location { get; set; }
 
     public virtual SystemTransaction UpdateTransactionNavigation { get; set; }
 }

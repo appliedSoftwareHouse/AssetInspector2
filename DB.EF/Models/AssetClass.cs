@@ -34,4 +34,6 @@ public partial class AssetClass
     public Guid? TransactionID { get; set; }
 
     public string Remarks { get; set; }
+
+    public virtual ICollection<Asset> Assets { get; set; } = new List<Asset>();
 }

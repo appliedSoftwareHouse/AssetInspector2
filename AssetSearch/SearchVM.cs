@@ -54,5 +54,8 @@ namespace AssetSearch
 
         [Display(Name = "Reference Code")]
         public string? RefCode { get; set; }
+
+        [Display(Name = "Asset Tags")]
+        public string? Tag { get; set; }
     }
 }

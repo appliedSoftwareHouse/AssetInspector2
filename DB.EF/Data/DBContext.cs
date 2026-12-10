@@ -22,6 +22,8 @@ public partial class DBContext : DbContext
 
     public virtual DbSet<AssetStatus> AssetStatuses { get; set; }
 
+    public virtual DbSet<AssetTag> AssetTags { get; set; }
+
     public virtual DbSet<AssetsProperty> AssetsProperties { get; set; }
 
     public virtual DbSet<Department> Departments { get; set; }
@@ -38,7 +40,14 @@ public partial class DBContext : DbContext
 
     public virtual DbSet<SystemTransaction> SystemTransactions { get; set; }
 
+    public virtual DbSet<TagType> TagTypes { get; set; }
+
     public virtual DbSet<User> Users { get; set; }
+
+    public void Error(Exception ex, string v1, string v2, string v3)
+    {
+        throw new NotImplementedException();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -54,6 +63,19 @@ public partial class DBContext : DbContext
             entity.HasOne(d => d.AddTrancactionNavigation).WithMany(p => p.AssetAddTrancactionNavigations)
                 .HasForeignKey(d => d.AddTrancaction)
                 .HasConstraintName("FK_Assets_SystemTransaction_Add");
+
+            entity.HasOne(d => d.Class).WithMany(p => p.Assets)
+                .HasForeignKey(d => d.ClassID)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Assets_Class");
+
+            entity.HasOne(d => d.Department).WithMany(p => p.Assets)
+                .HasForeignKey(d => d.DepartmentID)
+                .HasConstraintName("FK_Assets_Department");
+
+            entity.HasOne(d => d.Location).WithMany(p => p.Assets)
+                .HasForeignKey(d => d.LocationID)
+                .HasConstraintName("FK_Assets_Location");
 
             entity.HasOne(d => d.UpdateTransactionNavigation).WithMany(p => p.AssetUpdateTransactionNavigations)
                 .HasForeignKey(d => d.UpdateTransaction)
@@ -91,6 +113,24 @@ public partial class DBContext : DbContext
             entity.Property(e => e.Remarks).HasMaxLength(50);
             entity.Property(e => e.Title).HasMaxLength(50);
             entity.Property(e => e.TitleAR).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<AssetTag>(entity =>
+        {
+            entity.Property(e => e.ID).ValueGeneratedNever();
+            entity.Property(e => e.TagID)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            entity.HasOne(d => d.Asset).WithMany(p => p.AssetTags)
+                .HasForeignKey(d => d.AssetID)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_AssetTags_Asset");
+
+            entity.HasOne(d => d.TagType).WithMany(p => p.AssetTags)
+                .HasForeignKey(d => d.TagTypeID)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_AssetTags_TagTypes");
         });
 
         modelBuilder.Entity<AssetsProperty>(entity =>
@@ -192,6 +232,15 @@ public partial class DBContext : DbContext
             entity.Property(e => e.TransactionID).HasDefaultValueSql("(newid())");
             entity.Property(e => e.TransactionDate).HasColumnType("datetime");
             entity.Property(e => e.TransactionName).IsRequired();
+        });
+
+        modelBuilder.Entity<TagType>(entity =>
+        {
+            entity.Property(e => e.ID).ValueGeneratedNever();
+            entity.Property(e => e.Title).HasMaxLength(50);
+            entity.Property(e => e.TitleAR)
+                .IsRequired()
+                .HasMaxLength(50);
         });
 
         modelBuilder.Entity<User>(entity =>

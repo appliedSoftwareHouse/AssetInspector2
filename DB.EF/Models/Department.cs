@@ -20,4 +20,6 @@ public partial class Department
     public int? ParentID { get; set; }
 
     public int? ManagerID { get; set; }
+
+    public virtual ICollection<Asset> Assets { get; set; } = new List<Asset>();
 }

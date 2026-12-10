@@ -30,8 +30,6 @@ builder.Services.AddScoped<UserAuthStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>sp.GetRequiredService<UserAuthStateProvider>());
 builder.Services.AddScoped<IUserAuthService, UserAuthService>();
 
-
-
 builder.Services.AddDBCoreService(builder.Configuration);
 builder.Services.AddEFServices(builder.Configuration);
 

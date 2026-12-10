@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Microsoft.EntityFrameworkCore;
 
-namespace AssetSearch
+namespace AssetSearch.SearchObjects
 {
-    public partial class SearchDepartment
+    public partial class SearchClass
     {
-        private List<ListObject> Departments = [];
+        private List<ListObject> Classes = [];
         private bool _loading = true;
 
         private int? _selectedId;
@@ -15,7 +15,7 @@ namespace AssetSearch
         private ElementReference _keyContainer;
         private ElementReference _treeScrollContainer;
 
-        private string DefaultImage;
+        private string DefaultImage; 
 
         #region On Initialized and After Rendered.
         protected override async Task OnInitializedAsync()
@@ -24,19 +24,17 @@ namespace AssetSearch
 
             try
             {
-                Departments = await dbContext.Departments
-                    .Select(d => new ListObject
+                Classes = await dbContext.AssetClasses
+                    .Select(ac => new ListObject
                     {
-                        ID = d.ID,
-                        ParentID = d.ParentID ?? 0,
-                        Title = IsArabic
-                                ? (!string.IsNullOrEmpty(d.TitleAR) ? d.TitleAR : d.Title)
-                                : (!string.IsNullOrEmpty(d.Title) ? d.Title : d.TitleAR),
+                        ID = ac.ID,
+                        ParentID = ac.ParentID ?? 0,
+                        Title = ac.Title,
                         ImagePath = DefaultImage
                     })
                     .ToListAsync();
 
-                var firstRoot = Departments.FirstOrDefault(d => d.ParentID == 0);
+                var firstRoot = Classes.FirstOrDefault(c => c.ParentID == 0);
                 if (firstRoot != null)
                 {
                     _selectedId = firstRoot.ID;
@@ -45,8 +43,8 @@ namespace AssetSearch
             }
             catch (Exception ex)
             {
-                dbCore.Error(ex, "SearchDepartment.razor", "OnInitializedAsync", "AssetSearch");
-                Console.WriteLine($"SearchDepartment load error: {ex.Message}");
+                dbContext.Error(ex, "SearchClass.razor", "OnInitializedAsync", "AssetSearch");
+                Console.WriteLine($"SearchClass load error: {ex.Message}");
             }
             finally
             {
@@ -69,10 +67,10 @@ namespace AssetSearch
         #endregion
 
         #region Nodes setup
-        private IEnumerable<ListObject> Roots => Departments.Where(d => d.ParentID == 0).OrderBy(d => d.Title);
-        private IEnumerable<ListObject> ChildrenOf(int id) => Departments.Where(d => d.ParentID == id).OrderBy(d => d.Title);
-        private List<ListObject> SelectedChildren => _selectedId.HasValue ? [.. ChildrenOf(_selectedId.Value)] : [];
-        private ListObject? SelectedNode => _selectedId.HasValue ? Departments.FirstOrDefault(d => d.ID == _selectedId.Value) : null;
+        private IEnumerable<ListObject> Roots => Classes.Where(c => c.ParentID == 0).OrderBy(c => c.Title);
+        private IEnumerable<ListObject> ChildrenOf(int id) => Classes.Where(c => c.ParentID == id).OrderBy(c => c.Title);
+        private List<ListObject> SelectedChildren => _selectedId.HasValue ? [..ChildrenOf(_selectedId.Value)] : [];
+        private ListObject? SelectedNode => _selectedId.HasValue ? Classes.FirstOrDefault(c => c.ID == _selectedId.Value) : null;
         #endregion
 
         #region Tree navigation
@@ -271,9 +269,9 @@ namespace AssetSearch
 
         private void ExpandAll()
         {
-            _expandedIds = Departments
-                .Where(d => Departments.Any(x => x.ParentID == d.ID))
-                .Select(d => d.ID)
+            _expandedIds = Classes
+                .Where(c => Classes.Any(x => x.ParentID == c.ID))
+                .Select(c => c.ID)
                 .ToHashSet();
         }
         #endregion

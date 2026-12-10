@@ -1,12 +1,20 @@
 ﻿@* FileName: SearchForm.razor *@
 
 @using AppComponents
+@using AssetSearch.SearchModels
+@using AssetSearch.SearchObjects;
 @using DB.EF.Data
 @using LanguagePack
 @using Microsoft.AspNetCore.Components.Forms
 
 @inject DBContext dbContext
 @inject Translator L
+
+@code {
+    [Parameter]
+    public EventCallback<SearchModel> OnSearchCompleted { get; set; }
+}
+
 
 <EditForm Model="@SearchViewModel" OnValidSubmit="@HandleSearch">
     <DataAnnotationsValidator />
@@ -163,7 +171,4 @@
 @if (ShowAssetStatus)
 {
     <SearchAssetStatus OnClosed="OnAssetStatusSelected" SelectedIds="@SearchViewModel.AssetStateIDs" />
-}
-@code {
-    
 }

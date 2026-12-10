@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+	  
   </ItemGroup>
 
   <ItemGroup>
@@ -23,7 +24,6 @@
     <ProjectReference Include="..\AppComponent\AppComponents.csproj" />
     <ProjectReference Include="..\AppModels\AppModels.csproj" />
     <ProjectReference Include="..\Crypto\Crypto.csproj" />
-    <ProjectReference Include="..\DB.Core\DB.Core.csproj" />
     <ProjectReference Include="..\DB.EF\DB.EF.csproj" />
     <ProjectReference Include="..\LanguagePack\LanguagePack.csproj" />
   </ItemGroup>

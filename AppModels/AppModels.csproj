@@ -19,4 +19,8 @@
     <Folder Include="wwwroot\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DB.EF\DB.EF.csproj" />
+  </ItemGroup>
+
 </Project>

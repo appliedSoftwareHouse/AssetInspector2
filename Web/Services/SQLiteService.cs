@@ -1,5 +1,5 @@
 ﻿using AppConfig;
-using AppModels.DB;
+using AppModels.DBCreator;
 using DB.Core;
 using Microsoft.Data.Sqlite;
 using System.Data;

@@ -1,10 +1,8 @@
 ﻿@* FileName: SearchLocation.razor *@
 
 @inject DBContext dbContext
-@inject DBContextClass dbCore
 @inject IJSRuntime JS
 @inject NavigationManager Nav
-@inject IHttpContextAccessor HttpContextAccessor
 
 @code {
     [Parameter] public EventCallback<int?> OnClosed { get; set; }

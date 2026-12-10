@@ -1,14 +1,16 @@
 ﻿using DB.EF.Data;
 using DB.EF.Models;
 using Microsoft.EntityFrameworkCore;
+using static AppModels.AssetModels;
 
-namespace AssetSearch
+namespace AssetSearch.SearchModels
 {
     public class SearchModel
     {
         public DBContext? dbContext { get; set; }
         public SearchVM ViewModel { get; set; }
         public List<Asset> SearchResults { get; set; } = [];
+        public List<AssetViewModel> SearchViewResults { get; set; }
         public List<Asset> SelectedAssets { get; set; } = [];
         public List<int> SelectedAssetsIds { get; set; } = [];
 
@@ -34,7 +36,6 @@ namespace AssetSearch
             ViewModel = _ViewModel;
         }
         #endregion
-
 
         #region Query Builder
         public IQueryable<Asset> BuildQuery(SearchVM criteria)
@@ -117,6 +118,17 @@ namespace AssetSearch
             return SearchResults;
         }
         #endregion
+
+        public async Task<List<AssetViewModel>?> GetAssetsVM()
+        {
+            if(SearchResults.Count > 0)
+            {
+
+                SearchResults.ForEach(e => SearchViewResults.Add(e.ToViewModel()));
+                return SearchViewResults;
+            }
+            return null;
+        }
 
         public async Task<Asset?> GetAssetByIdAsync(int id)
         {

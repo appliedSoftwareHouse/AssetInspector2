@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Globalization;
 
-namespace AssetSearch
+namespace AssetSearch.SearchObjects
 {
     public partial class SearchAssetStatus
     {

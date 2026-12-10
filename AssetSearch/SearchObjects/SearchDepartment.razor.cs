@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Microsoft.EntityFrameworkCore;
 
-namespace AssetSearch
+namespace AssetSearch.SearchObjects
 {
-    public partial class SearchLocation
+    public partial class SearchDepartment
     {
-        private List<ListObject> Locations = [];
+        private List<ListObject> Departments = [];
         private bool _loading = true;
 
         private int? _selectedId;
@@ -24,19 +24,19 @@ namespace AssetSearch
 
             try
             {
-                Locations = await dbContext.Locations
-                    .Select(al => new ListObject
+                Departments = await dbContext.Departments
+                    .Select(d => new ListObject
                     {
-                        ID = al.ID,
-                        ParentID = al.ParentID ?? 0,
+                        ID = d.ID,
+                        ParentID = d.ParentID ?? 0,
                         Title = IsArabic
-                                ? (!string.IsNullOrEmpty(al.TitleAR) ? al.TitleAR : al.Title)
-                                : (!string.IsNullOrEmpty(al.Title) ? al.Title : al.TitleAR),
+                                ? (!string.IsNullOrEmpty(d.TitleAR) ? d.TitleAR : d.Title)
+                                : (!string.IsNullOrEmpty(d.Title) ? d.Title : d.TitleAR),
                         ImagePath = DefaultImage
                     })
                     .ToListAsync();
 
-                var firstRoot = Locations.FirstOrDefault(l => l.ParentID == 0);
+                var firstRoot = Departments.FirstOrDefault(d => d.ParentID == 0);
                 if (firstRoot != null)
                 {
                     _selectedId = firstRoot.ID;
@@ -45,8 +45,8 @@ namespace AssetSearch
             }
             catch (Exception ex)
             {
-                dbCore.Error(ex, "SearchLocation.razor", "OnInitializedAsync", "AssetSearch");
-                Console.WriteLine($"SearchLocation load error: {ex.Message}");
+                dbContext.Error(ex, "SearchDepartment.razor", "OnInitializedAsync", "AssetSearch");
+                Console.WriteLine($"SearchDepartment load error: {ex.Message}");
             }
             finally
             {
@@ -69,10 +69,10 @@ namespace AssetSearch
         #endregion
 
         #region Nodes setup
-        private IEnumerable<ListObject> Roots => Locations.Where(l => l.ParentID == 0).OrderBy(l => l.Title);
-        private IEnumerable<ListObject> ChildrenOf(int id) => Locations.Where(l => l.ParentID == id).OrderBy(l => l.Title);
+        private IEnumerable<ListObject> Roots => Departments.Where(d => d.ParentID == 0).OrderBy(d => d.Title);
+        private IEnumerable<ListObject> ChildrenOf(int id) => Departments.Where(d => d.ParentID == id).OrderBy(d => d.Title);
         private List<ListObject> SelectedChildren => _selectedId.HasValue ? [.. ChildrenOf(_selectedId.Value)] : [];
-        private ListObject? SelectedNode => _selectedId.HasValue ? Locations.FirstOrDefault(l => l.ID == _selectedId.Value) : null;
+        private ListObject? SelectedNode => _selectedId.HasValue ? Departments.FirstOrDefault(d => d.ID == _selectedId.Value) : null;
         #endregion
 
         #region Tree navigation
@@ -271,9 +271,9 @@ namespace AssetSearch
 
         private void ExpandAll()
         {
-            _expandedIds = Locations
-                .Where(l => Locations.Any(x => x.ParentID == l.ID))
-                .Select(l => l.ID)
+            _expandedIds = Departments
+                .Where(d => Departments.Any(x => x.ParentID == d.ID))
+                .Select(d => d.ID)
                 .ToHashSet();
         }
         #endregion

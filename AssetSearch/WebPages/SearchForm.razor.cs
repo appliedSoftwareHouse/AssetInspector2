@@ -1,8 +1,8 @@
-﻿
+﻿using AssetSearch.SearchModels;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
-namespace AssetSearch
+namespace AssetSearch.WebPages
 {
     public partial class SearchForm
     {
@@ -27,10 +27,11 @@ namespace AssetSearch
             SearchModel = new SearchModel(dbContext);
         }
 
-
         private async Task HandleSearch()
         {
             SearchModel.SearchResults = await SearchModel.SearchAsync(SearchViewModel);
+            await OnSearchCompleted.InvokeAsync(SearchModel);
+
         }
 
         private void ResetForm()
