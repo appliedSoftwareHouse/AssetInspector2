@@ -27,6 +27,7 @@ namespace AssetSearch
             SearchModel = new SearchModel(dbContext);
         }
 
+
         private async Task HandleSearch()
         {
             SearchModel.SearchResults = await SearchModel.SearchAsync(SearchViewModel);
@@ -42,6 +43,7 @@ namespace AssetSearch
             SearchModel.SearchResults = new();
         }
 
+        #region Selection
         private async Task OnClassSelected(int? classId)
         {
             ShowAssetClasses = false;
@@ -62,10 +64,6 @@ namespace AssetSearch
 
             SelectedClassTitle = SearchHelper.ResolveTitle(assetClass, IsArabic, classId.Value);
         }
-
-
-
-
         private async Task OnLocationSelected(int? locationId)
         {
             ShowLocations = false;
@@ -85,7 +83,6 @@ namespace AssetSearch
             SelectedLocationTitle = SearchHelper.ResolveTitle(assetLocation, IsArabic, locationId.Value);
 
         }
-
         private void OnDepartmentSelected(int? departmentId)
         {
             ShowDepartment = false;
@@ -103,7 +100,6 @@ namespace AssetSearch
 
             SelectedDepartmentTitle = SearchHelper.ResolveTitle(assetDepartment, IsArabic, departmentId.Value);
         }
-
         private void OnAssetStatusSelected(HashSet<int> assetStatusIds)
         {
             ShowAssetStatus = false;
@@ -119,6 +115,7 @@ namespace AssetSearch
                 SelectedStatusTitle = null;
             }
         }
+        #endregion
     }
 }
 

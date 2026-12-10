@@ -115,7 +115,6 @@ namespace AssetSearch
             ViewModel = criteria;
             SearchResults = await BuildQuery(ViewModel).OrderByDescending(a => a.ID).ToListAsync();
             return SearchResults;
-
         }
         #endregion
 
