@@ -1,0 +1,29 @@
+﻿.asset-list-container {
+    height: calc(100vh - 220px);
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #dee2e6;
+}
+
+.asset-table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+    .asset-table thead {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f8f9fa;
+    }
+
+    .asset-table th {
+        white-space: nowrap;
+    }
+
+.asset-image {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    border-radius: 4px;
+}

@@ -15,63 +15,72 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _loading = false;
+        LoadData();
     }
 
-    private void SetData()
+    private void LoadData()
     {
         if (SearchModel?.SearchResults == null) { return; }
-        List<AssetViewModel> AssetViewList = new();
-        SearchModel.SearchResults.ForEach(e => AssetViewList.Add(e.ToViewModel()));
+        SearchModel.SearchViewResults = [..SearchModel.SearchResults.Select(e => e.ToViewModel())];
+        _loading = false;
     }
 }
 
 
-if(_loading)
+@if (_loading)
 {
-<p>Loadig.....</p>
+    <p>Loading.....</p>
 }
-
-@if (SearchModel.SearchViewResults != null)
+else if (SearchModel.SearchViewResults?.Any() == true)
 {
-    <div class="container">
-        <div class="row">
-            <table>
-                <thead>
+    <div class="asset-list-container">
+        <table class="table table-bordered table-hover table-sm asset-table">
+
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Asset Name</th>
+                    <th>Asset Tag</th>
+                    <th>Asset Class</th>
+                    <th>Location</th>
+                    <th>Department</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (AssetViewModel asset in SearchModel.SearchViewResults)
+                {
+                    var titleClass = asset.AssetClassModel?.Title ?? "N/A";
+                    var titleLocation = asset.AssetLocationModel?.Title ?? "N/A";
+                    var titleTag = asset.TagsList?.FirstOrDefault()?.TagID ?? "N/A";
+
                     <tr>
-                        <th>Iamge</th>
-                        <th>Asset Name</th>
-                        <th>Asset Tag</th>
-                        <th>Asset Class</th>
-                        <th>Location</th>
-                        <th>Department</th>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(asset.Photo))
+                            {
+                                <img src="@($"/Images/Assets/{asset.Photo}")"
+                                     class="asset-image"/>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No Image</span>
+                            }
+                        </td>
+
+                        <td>@asset.Name</td>
+                        <td>@titleTag</td>
+                        <td>@titleClass</td>
+                        <td>@titleLocation</td>
+                        <td>@(asset.DepartmentModel?.Title ?? "N/A")</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (AssetViewModel asset in SearchModel.SearchViewResults)
-                    {
-                        <tr>
-                            <td>
-                                Show Image
-                            </td>
-                            <td>
-                                @asset.Name;
-                            </td>
-                            <td>
-                                @asset.TagsList?.FirstOrDefault()?.TagID ?? "";
-                            </td>
-                            <td>@asset.AssetClassModel.Title</td>
-                            <td>@asset.AssetLocationModel.Title</td>
-                        </tr>
-                    }
-
-
-                </tbody>
-                <tfoot></tfoot>
-            </table>
-        </div>"
+                }
+            </tbody>
+        </table>
     </div>
-
-
-    <p>Getting a valid search model</p>
+}
+else
+{
+    <div class="alert alert-warning" role="alert">
+        No Asset found by search criteria
+    </div>
 }

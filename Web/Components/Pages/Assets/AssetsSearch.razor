@@ -7,11 +7,17 @@
 @inject DBContext dbContext
 
 @code {
-
+   
     private SearchModel MyModel { get; set; } = new();
     private int SearchSteps = 1;
     private bool IsError;
     private string ErrorMessage = "";
+    
+    protected override void OnInitialized()
+    {
+        MyModel = new SearchModel(dbContext);
+    }
+
 
     private void GetSearchModel(SearchModel _Model)
     {
@@ -25,9 +31,11 @@
         {
             SearchSteps = 2;
         }
-        InvokeAsync(StateHasChanged);
+        //InvokeAsync(StateHasChanged);
 
     }
+
+
 }
 
 

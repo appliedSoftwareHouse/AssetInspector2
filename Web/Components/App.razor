@@ -1,6 +1,10 @@
 ﻿@* File: App.razor *@
 @using System.Globalization
 
+@code {
+    private static readonly IComponentRenderMode RenderModeNoPrerender = new InteractiveServerRenderMode(prerender: false);
+}
+
 <!DOCTYPE html>
 
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName"
@@ -55,7 +59,3 @@
 
 </html>
 
-@code {
-    private static readonly IComponentRenderMode RenderModeNoPrerender =
-        new InteractiveServerRenderMode(prerender: false);
-}

@@ -1,4 +1,5 @@
 ﻿using AssetSearch.SearchModels;
+using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
@@ -6,6 +7,7 @@ namespace AssetSearch.WebPages
 {
     public partial class SearchForm
     {
+        
         public SearchVM SearchViewModel { get; set; } = new();
         public SearchModel SearchModel { get; set; } = new();
 
@@ -24,8 +26,11 @@ namespace AssetSearch.WebPages
 
         protected override void OnInitialized()
         {
+            SetSidebar.Invoke(false);
             SearchModel = new SearchModel(dbContext);
         }
+
+
 
         private async Task HandleSearch()
         {

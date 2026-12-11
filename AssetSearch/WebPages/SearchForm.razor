@@ -1,18 +1,25 @@
 ﻿@* FileName: SearchForm.razor *@
 
 @using AppComponents
-@using AssetSearch.SearchModels
-@using AssetSearch.SearchObjects;
 @using DB.EF.Data
 @using LanguagePack
 @using Microsoft.AspNetCore.Components.Forms
 
 @inject DBContext dbContext
 @inject Translator L
+@implements IDisposable
 
 @code {
     [Parameter]
     public EventCallback<SearchModel> OnSearchCompleted { get; set; }
+
+    [CascadingParameter]
+    public Action<bool>? SetSidebar { get; set; }
+
+    public void Dispose()
+    {
+        SetSidebar?.Invoke(true);
+    }
 }
 
 
