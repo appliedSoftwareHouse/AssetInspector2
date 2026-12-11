@@ -3,21 +3,41 @@
 @using AssetSearch.SearchModels
 @using AssetSearch.WebPages
 @using DB.EF.Data
+@using Web.Services
 
 @inject DBContext dbContext
+@inject GlobalService Global
+
+@implements IDisposable
 
 @code {
-   
+    [CascadingParameter] public Action<bool>? SetSidebar { get; set; }
     private SearchModel MyModel { get; set; } = new();
     private int SearchSteps = 1;
     private bool IsError;
     private string ErrorMessage = "";
-    
+    public string AssetPhotoPath => Path.Combine(Nav.BaseUri, Global.Paths.AssetImagePath ?? "");
+
     protected override void OnInitialized()
     {
         MyModel = new SearchModel(dbContext);
     }
 
+    private string GetPhotoPath()
+    {
+        return Path.Combine(Nav.BaseUri, Global.Paths.AppImagePath);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+            SetSidebar?.Invoke(false);
+    }
+    
+    public void Dispose()
+    {
+        SetSidebar?.Invoke(true);
+    }
 
     private void GetSearchModel(SearchModel _Model)
     {
@@ -62,7 +82,7 @@
 }
 else if (SearchSteps == 2)
 {
-    <SearchSelected SearchModel="@MyModel" OnSearchCompleted="@GetSearchModel" />
+    <SearchSelected SearchModel="@MyModel" OnSearchCompleted="@GetSearchModel" PhotoPath="@AssetPhotoPath" />
 }
 else if (SearchSteps == 3)
 {

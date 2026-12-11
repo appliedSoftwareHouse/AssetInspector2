@@ -24,7 +24,7 @@ builder.Services.AddSingleton(Keys);
 
 builder.Services.AddScoped<ConfigKeys>();
 builder.Services.AddScoped<GlobalService>();
-
+builder.Services.AddScoped<PhotoService>();
 builder.Services.AddScoped<Translator>();
 builder.Services.AddScoped<UserAuthStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>sp.GetRequiredService<UserAuthStateProvider>());
@@ -32,11 +32,7 @@ builder.Services.AddScoped<IUserAuthService, UserAuthService>();
 
 builder.Services.AddDBCoreService(builder.Configuration);
 builder.Services.AddEFServices(builder.Configuration);
-
-
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-
-
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -45,7 +41,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "AssetsInspectorCookie";
 
     });
-
 
 
 var app = builder.Build();
@@ -84,15 +79,12 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
-
 app.UseHttpsRedirection();
-
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.UseAntiforgery();
-
 app.MapStaticAssets();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AllowAnonymous(); 

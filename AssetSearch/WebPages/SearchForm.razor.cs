@@ -26,7 +26,6 @@ namespace AssetSearch.WebPages
 
         protected override void OnInitialized()
         {
-            SetSidebar.Invoke(false);
             SearchModel = new SearchModel(dbContext);
         }
 

@@ -1,25 +1,19 @@
 ﻿@* FileName: SearchForm.razor *@
 
 @using AppComponents
+@using AssetSearch.SearchObjects
 @using DB.EF.Data
 @using LanguagePack
 @using Microsoft.AspNetCore.Components.Forms
 
 @inject DBContext dbContext
 @inject Translator L
-@implements IDisposable
 
 @code {
     [Parameter]
     public EventCallback<SearchModel> OnSearchCompleted { get; set; }
 
-    [CascadingParameter]
-    public Action<bool>? SetSidebar { get; set; }
-
-    public void Dispose()
-    {
-        SetSidebar?.Invoke(true);
-    }
+   
 }
 
 
@@ -33,18 +27,33 @@
             <h6 class="text-muted border-bottom pb-1 mb-0">Identity</h6>
         </div>
 
-        <div class="col-md-3">
-            <label class="form-label">Asset ID</label>
-            <InputNumber class="form-control" @bind-Value="SearchViewModel.ID" />
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="form-floating">
+                    <InputNumber id="assetId" class="form-control" @bind-Value="SearchViewModel.ID"  />
+                    <label for="assetId">Asset ID</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-floating">
+                    <InputText id="assetCode" class="form-control" @bind-Value="SearchViewModel.AssetCode"  />
+                    <label for="assetCode">Asset Code</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-floating">
+                    <InputText id="assetName" class="form-control" @bind-Value="SearchViewModel.Name" />
+                    <label for="assetName">Asset Name</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-floating">
+                    <InputText id="assetTag" class="form-control" @bind-Value="SearchViewModel.Tag" />
+                    <label for="assetTag">Asset Tag</label>
+                </div>
+            </div>
         </div>
-        <div class="col-md-3">
-            <label class="form-label">Asset Code</label>
-            <InputText class="form-control" @bind-Value="SearchViewModel.AssetCode" />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Asset Name</label>
-            <InputText class="form-control" @bind-Value="SearchViewModel.Name" />
-        </div>
+
 
         <!-- ================= Dates ================= -->
         <div class="col-12 mt-2">
