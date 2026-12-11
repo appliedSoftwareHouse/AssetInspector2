@@ -5,17 +5,15 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
 namespace AppAuth;
 
-public class UserAuthStateProvider(
-    ProtectedSessionStorage sessionStorage,
-    ProtectedLocalStorage localStorage) : AuthenticationStateProvider
+public class UserAuthStateProvider(ProtectedSessionStorage sessionStorage, ProtectedLocalStorage localStorage) : AuthenticationStateProvider
 {
     private const string Key = "UserSession";
     private static readonly AuthenticationState Anonymous = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
     private AuthenticationState? _cached;
 
-    public UserSession? CurrentUser { get; private set; }
-    public UserProfile? userProfile { get; set; }
+    public UserSession? userSession { get; private set; }
+    public UserProfile? userProfile => GetUserProfile();
 
     public Task<AuthenticationState> GetAuthStateAsync() => GetAuthenticationStateAsync();
     public async Task<ClaimsPrincipal> GetUserAsync() => (await GetAuthenticationStateAsync()).User;
@@ -52,8 +50,8 @@ public class UserAuthStateProvider(
         session.UserRole = user.UserRole;
         session.Session = user.Session;
         session.RememberMe = user.RememberMe;
-        session.LoginTime = user.LoginTime;
-   
+        session.LoginTime = DateTime.Now;
+
         if (session.RememberMe)
             await localStorage.SetAsync(Key, session);
         else
@@ -67,14 +65,14 @@ public class UserAuthStateProvider(
     {
         await sessionStorage.DeleteAsync(Key);
         await localStorage.DeleteAsync(Key);
-        CurrentUser = null;
+        userSession = null;
         _cached = Anonymous;
         NotifyAuthenticationStateChanged(Task.FromResult(_cached));
     }
 
     private void Apply(UserSession s)
     {
-        CurrentUser = s;
+        userSession = s;
         _cached = new AuthenticationState(CreatePrincipal(s));
     }
 
@@ -93,5 +91,25 @@ public class UserAuthStateProvider(
         };
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "CustomAuth"));
+    }
+
+    public UserProfile? GetUserProfile()
+    {
+        if(userSession != null)
+        {
+            UserProfile userProfile = new(); ;
+
+            userProfile.UserID = userSession.UserID;
+            userProfile.DisplayName = userSession.DisplayName;
+            userProfile.Email = userSession.Email;
+            userProfile.PhoneNumber = userSession.PhoneNumber;
+            userProfile.UserRole = userSession.UserRole;
+            userProfile.Designation = userSession.Designation;
+            userProfile.Session = userSession.Session;
+            userProfile.IsActive = true;
+
+            return userProfile;
+        }
+        return null;
     }
 }

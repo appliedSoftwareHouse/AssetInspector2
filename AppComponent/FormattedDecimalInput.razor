@@ -1,0 +1,133 @@
+﻿@inherits InputBase<decimal>
+
+<div class="form-floating mb-1">
+    <input type="text"
+           value="@FormattedValue"
+           @onfocus="OnFocus"
+           @oninput="OnInput"
+           @onblur="OnBlur"
+           class="@GetInputCssClass()"
+           id="@Id"
+           placeholder="@Placeholder"
+           readonly="@ReadOnly"
+           @attributes="AdditionalAttributes" />
+    <label for="@Id">@Label</label>
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = string.Empty;
+    [Parameter] public string Placeholder { get; set; } = " ";
+    [Parameter] public string Id { get; set; } = Guid.NewGuid().ToString();
+    [Parameter] public string Format { get; set; } = "#,##0.00";
+    [Parameter] public bool ReadOnly { get; set; } = false;
+
+    // Optional event: fires only on focus out if the value changed
+    [Parameter] public EventCallback<decimal> OnValueChanged { get; set; }
+
+    // null  = not editing, show formatted Value
+    // other = user is typing (can be "" or "-"), show exactly this text
+    private string? _inputText;
+    private decimal _initialValue;
+
+    private string FormattedValue => _inputText ?? Value.ToString(Format);
+
+    private void OnFocus(FocusEventArgs e)
+    {
+        if (ReadOnly) return;
+
+        // Store the starting value to compare on focus out
+        _initialValue = Value;
+
+        // Plain number while editing; empty if zero so typing starts clean
+        _inputText = Value == 0
+            ? string.Empty
+            : Value.ToString("0.##########", CultureInfo.InvariantCulture);
+    }
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        if (ReadOnly) return;
+
+        var rawText = e.Value?.ToString() ?? "";
+
+        // 1. Keep only digits, dot and minus
+        var filteredText = new string(rawText.Where(c => char.IsDigit(c) || c == '.' || c == '-').ToArray());
+
+        // 2. Only one decimal point
+        var dotIndex = filteredText.IndexOf('.');
+        if (dotIndex != -1)
+        {
+            filteredText = filteredText.Substring(0, dotIndex + 1) +
+                           filteredText.Substring(dotIndex + 1).Replace(".", "");
+        }
+
+        // 3. Minus only at the very start
+        if (filteredText.Contains('-'))
+        {
+            filteredText = filteredText.Replace("-", "");
+            if (rawText.StartsWith("-"))
+                filteredText = "-" + filteredText;
+        }
+
+        // 4. Always keep what the user typed while editing
+        _inputText = filteredText;
+
+        // 5. Push the parsed value to the binding (Gross etc. update live)
+        if (string.IsNullOrWhiteSpace(filteredText))
+        {
+            CurrentValue = 0;
+        }
+        else if (decimal.TryParse(filteredText, NumberStyles.Number | NumberStyles.AllowLeadingSign,
+                                  CultureInfo.InvariantCulture, out var result))
+        {
+            CurrentValue = result;
+        }
+        // "-" or "5." : parse fails or is partial, so keep typing and leave the value as is
+    }
+
+    private async Task OnBlur(FocusEventArgs e)
+    {
+        _inputText = null; // back to formatted display, e.g. 1,230.00
+
+        if (ReadOnly) return;
+
+        // Fire the event ONLY if the value changed and a handler is provided
+        if (CurrentValue != _initialValue && OnValueChanged.HasDelegate)
+        {
+            await OnValueChanged.InvokeAsync(CurrentValue);
+        }
+    }
+
+    private string GetInputCssClass()
+    {
+        var classList = new List<string> { "form-control", "text-end" };
+
+        if (AdditionalAttributes != null && AdditionalAttributes.TryGetValue("class", out var additionalClasses))
+        {
+            classList.Add(additionalClasses.ToString()!);
+        }
+        if (!string.IsNullOrWhiteSpace(CssClass))
+        {
+            classList.Add(CssClass);
+        }
+        return string.Join(" ", classList.Where(c => !string.IsNullOrWhiteSpace(c)));
+    }
+
+    protected override string FormatValueAsString(decimal value)
+    {
+        return value.ToString(Format);
+    }
+
+    protected override bool TryParseValueFromString(string? value, out decimal result, out string? validationErrorMessage)
+    {
+        validationErrorMessage = null;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            result = 0;
+            return true;
+        }
+
+        var cleanText = value.Replace(",", "");
+        return decimal.TryParse(cleanText, NumberStyles.Any, CultureInfo.InvariantCulture, out result);
+    }
+}

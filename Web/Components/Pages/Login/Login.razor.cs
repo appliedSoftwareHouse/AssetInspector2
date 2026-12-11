@@ -1,7 +1,6 @@
 ﻿using AppModels.Login;
 using Crypto;
-using DB.Core;
-using Web.Services;
+using DB.Core.CreateSQL;
 
 
 namespace Web.Components.Pages.Login
@@ -16,7 +15,7 @@ namespace Web.Components.Pages.Login
 
         private CreateDB CreateDb { get; set; }
 
-        public LoginModel UserLogin { get; set; } = new();
+        public LoginModel UserLogin { get; set; } = new() { UserID="Admin", Password="123456", RememberMe=true };
 
         protected override void OnInitialized()
         {
@@ -51,7 +50,7 @@ namespace Web.Components.Pages.Login
 
             if (Error == string.Empty)
             {
-                var LoginService = new AppAuth.LoginClass(db,Keys);
+                var LoginService = new DB.Core.Login.LoginClass(db,Keys);
 
                 if (LoginService.IsConnected)
                 {

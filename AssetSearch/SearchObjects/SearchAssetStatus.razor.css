@@ -1,0 +1,53 @@
+﻿.modal-fade-color {
+    background-color: #8080802c; /* your existing transparent gray */
+    backdrop-filter: blur(5px); /* blurs everything behind the modal */
+    -webkit-backdrop-filter: blur(5px); /* Safari support */
+}
+
+.title-color
+{
+    background-color:lightcyan
+}
+
+.shuttle {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.col {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    flex: 1;
+}
+
+.listbox {
+    width: 100%;
+    min-height: 260px;
+    padding: .25rem;
+}
+
+.col.buttons {
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: .5rem;
+    padding-top: 1.7rem; /* aligns with top of listboxes */
+}
+
+    .col.buttons button {
+        width: 130px;
+        white-space: nowrap;
+    }
+
+@media (max-width: 576px) {
+    .shuttle {
+        flex-direction: column;
+    }
+
+    .col.buttons {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding-top: 0;
+    }
+}

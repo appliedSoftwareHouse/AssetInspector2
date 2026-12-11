@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace AppModels.DB
+namespace AppModels.DBCreator
 {
     public class CreateTableQueryModel
     {

@@ -1,0 +1,228 @@
+﻿@using AppModels
+@using AppModels.Photo
+@using AppConfig;
+@using AssetSearch.SearchObjects
+@using static AppModels.AssetModels
+@inject DBContext dbContext
+@inject NavigationManager Nav
+@inject ConfigKeys Keys
+
+@code {
+
+    [Parameter] public SearchModel SearchModel { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<SearchModel> OnSearchCompleted { get; set; }
+
+    [Parameter]
+    public string PhotoPath { get; set; } = string.Empty;
+
+    public PhotoService PhotoModel { get; set; } = new();
+
+    private bool _loading = true;
+
+
+    #region Paging
+    private int CurrentPage { get; set; } = 1;
+    private int PageSize { get; set; } = 10;
+    private string SelectionFilter { get; set; } = "All";
+
+    private IEnumerable<AssetViewModel> FilteredResults =>
+    SelectionFilter switch
+    {
+        "Selected" => SearchModel.SearchViewResults?
+            .Where(a => SearchModel.SelectedAssetsIds.Contains(a.ID))
+            ?? Enumerable.Empty<AssetViewModel>(),
+
+        "Unselected" => SearchModel.SearchViewResults?
+            .Where(a => !SearchModel.SelectedAssetsIds.Contains(a.ID))
+            ?? Enumerable.Empty<AssetViewModel>(),
+
+        _ => SearchModel.SearchViewResults ?? Enumerable.Empty<AssetViewModel>()
+    };
+
+    private int TotalRecords => FilteredResults.Count();
+
+    private IEnumerable<AssetViewModel> PagedResults =>
+        FilteredResults
+            .Skip((CurrentPage - 1) * PageSize)
+            .Take(PageSize);
+
+
+    private void ChangeSelectionFilter(string filter)
+    {
+        SelectionFilter = filter;
+        CurrentPage = 1;
+    }
+    
+    #endregion
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        PhotoModel = new(Path.Combine(Nav.BaseUri, Keys.Get<string>("AssetImagePath")), Nav);
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        if (SearchModel?.SearchResults == null) { return; }
+        SearchModel.SearchViewResults = [.. SearchModel.SearchResults.Select(e => e.ToViewModel())];
+
+        SearchModel.SearchViewResults.ForEach(e => e.Photo = PhotoModel.GetPhotoLink(e.Photo));
+
+        _loading = false;
+    }
+
+    private string GetPhotoLink(string? photo)
+    {
+        if (string.IsNullOrWhiteSpace(photo)) return DefaultPhoto();
+
+        // Add photo folder path
+        var path = Path.Combine(PhotoPath, photo);
+
+        if (File.Exists(path))
+        {
+            return Nav.ToAbsoluteUri(path).ToString();
+        }
+
+        return DefaultPhoto();
+    }
+
+    private string DefaultPhoto()
+    {
+        return Nav.ToAbsoluteUri("Images/System/NoPhoto.jpg").ToString();
+    }
+
+    #region Selection of Assets
+    private void SelectAsset(int id, bool selected)
+    {
+        if (selected)
+        {
+            if (!SearchModel.SelectedAssetsIds.Contains(id))
+                SearchModel.SelectedAssetsIds.Add(id);
+        }
+        else
+        {
+            SearchModel.SelectedAssetsIds.Remove(id);
+        }
+    }
+
+    // Select or deselect all assets on the current page
+    private bool SelectAll
+    {
+        get => PagedResults.Any() &&
+               PagedResults.All(a => SearchModel.SelectedAssetsIds.Contains(a.ID));
+
+        set
+        {
+            foreach (var asset in PagedResults)
+            {
+                if (value)
+                {
+                    if (!SearchModel.SelectedAssetsIds.Contains(asset.ID))
+                        SearchModel.SelectedAssetsIds.Add(asset.ID);
+                }
+                else
+                {
+                    SearchModel.SelectedAssetsIds.Remove(asset.ID);
+                }
+            }
+        }
+    }
+    #endregion
+}
+
+@if (_loading)
+{
+    <p>Loading.....</p>
+}
+else if (SearchModel.SearchViewResults?.Any() == true)
+{
+    <div class="asset-list-container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div class="btn-group" role="group">
+
+                <button class="btn btn-sm @(SelectionFilter == "All" ? "btn-primary" : "btn-outline-primary")"
+                        @onclick='() => ChangeSelectionFilter("All")'>
+                    All (@SearchModel.SearchViewResults.Count)
+                </button>
+
+                <button class="btn btn-sm @(SelectionFilter == "Selected" ? "btn-primary" : "btn-outline-primary")"
+                        @onclick='() => ChangeSelectionFilter("Selected")'>
+                    Selected (@SearchModel.SelectedAssetsIds.Count)
+                </button>
+
+                <button class="btn btn-sm @(SelectionFilter == "Unselected" ? "btn-primary" : "btn-outline-primary")"
+                        @onclick='() => ChangeSelectionFilter("Unselected")'>
+                    Unselected (@(SearchModel.SearchViewResults.Count - SearchModel.SelectedAssetsIds.Count))
+                </button>
+
+            </div>
+
+        </div>
+
+        <table class="table table-bordered table-hover table-sm asset-table">
+
+            <thead>
+                <tr>
+                    <th><input type="checkbox" @bind="SelectAll" /></th>
+                    <th>Image</th>
+                    <th>Asset Name</th>
+                    <th>Asset Tag</th>
+                    <th>Asset Class</th>
+                    <th>Location</th>
+                    <th>Department</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (AssetViewModel asset in PagedResults)
+                {
+                    var titleClass = asset.AssetClassModel?.Title ?? "N/A";
+                    var titleLocation = asset.AssetLocationModel?.Title ?? "N/A";
+                    var titleTag = asset.TagsList?.FirstOrDefault()?.TagID ?? "N/A";
+
+                    <tr>
+                        <td>
+                            <input type="checkbox"
+                                   checked="@SearchModel.SelectedAssetsIds.Contains(asset.ID)"
+                                   @onchange="(e) => SelectAsset(asset.ID, (bool)e.Value!)" />
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(asset.Photo))
+                            {
+                                <img src="@asset.Photo"
+                                     class="asset-image" />
+                            }
+                            else
+                            {
+                                <span class="text-muted">No Image</span>
+                            }
+                        </td>
+
+                        <td>@asset.Name</td>
+                        <td>@titleTag</td>
+                        <td>@titleClass</td>
+                        <td>@titleLocation</td>
+                        <td>@(asset.DepartmentModel?.Title ?? "N/A")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <span class="text-primary">
+            Selected Assets: @SearchModel.SelectedAssetsIds.Count
+        </span>
+       
+        <Pagination TotalRecords="@TotalRecords"
+                    @bind-CurrentPage="CurrentPage"
+                    @bind-PageSize="PageSize" />
+    </div>
+}
+else
+{
+    <div class="alert alert-warning" role="alert">
+        No Asset found by search criteria
+    </div>
+}

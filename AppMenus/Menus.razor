@@ -1,0 +1,94 @@
+﻿@using LanguagePack
+@inject Translator L
+
+@inject NavigationManager Navigation
+
+<div class="app-menu">
+
+    @if (SelectedMainMenu == null)
+    {
+        @* LEVEL 1 *@
+
+        @foreach (var item in MenusList.Where(x => x.Level == 1 && x.Active))
+        {
+            <div class="menu-item"
+                 @onclick="() => SelectMainMenu(item)">
+
+                <i class="@item.Icon"></i>
+                <span>@item.Title</span>
+
+                @if (GetChildMenus(item.ID).Count > 0)
+                {
+                    <i class="bi bi-chevron-right ms-auto"></i>
+                }
+            </div>
+        }
+    }
+    else if (SelectedSubMenu == null)
+    {
+        @* LEVEL 2 *@
+
+        <div class="menu-item menu-home" @onclick="GoHome">
+            <i class="bi bi-house"></i>
+            <span>Home</span>
+        </div>
+
+        <div class="menu-item">
+            <i class="@SelectedMainMenu.Icon"></i>
+            <span>@SelectedMainMenu.Title</span>
+        </div>
+
+        @foreach (var item in GetChildMenus(SelectedMainMenu.ID))
+        {
+            <div class="menu-item menu-level-2"
+                 @onclick="() => SelectSubMenu(item)">
+
+                <i class="@item.Icon"></i>
+                <span>@item.Title</span>
+
+                @if (GetChildMenus(item.ID).Count > 0)
+                {
+                    <i class="bi bi-chevron-right ms-auto"></i>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        @* LEVEL 3 *@
+
+        <div class="menu-item menu-home" @onclick="GoHome">
+            <i class="bi bi-house"></i>
+            <span>Home</span>
+        </div>
+
+        <div class="menu-item">
+            <i class="@SelectedMainMenu.Icon"></i>
+            <span>@SelectedMainMenu.Title</span>
+        </div>
+
+        <div class="menu-item menu-selected"
+             @onclick="BackToLevel2">
+
+            <i class="bi bi-arrow-left"></i>
+            <i class="@SelectedSubMenu.Icon"></i>
+            <span>@SelectedSubMenu.Title</span>
+        </div>
+
+        @foreach (var item in GetChildMenus(SelectedSubMenu.ID))
+        {
+            <div class="menu-item menu-level-3"
+                 @onclick="() => NavigateTo(item)">
+
+                <i class="@item.Icon"></i>
+                <span>@item.Title</span>
+            </div>
+        }
+    }
+
+</div>
+
+@code {
+    
+}
+

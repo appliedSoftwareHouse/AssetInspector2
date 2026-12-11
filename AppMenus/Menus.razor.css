@@ -1,0 +1,161 @@
+﻿
+/* Menus.razor.css */
+
+/* Menu Layout */
+.app-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 10px 0;
+    color: #ecf0f1;
+}
+
+/* Common Menu Item */
+.menu-item {
+    display: flex;
+    width: 90%;
+    align-items: center;
+    text-align: left;
+    padding: 10px 15px;
+    border: none;
+    background: none;
+    color: #1b00d4;
+    border-radius: 4px;
+    box-shadow: gray 3px 5px 5px;
+    box-sizing: border-box;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: "Exo 2", sans-serif;
+    margin: 5px;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: all 0.3s ease;
+    gap: 10px;
+}
+
+    .menu-item:hover {
+        background-color: #3498db;
+        color: #fff;
+    }
+
+    .menu-item i {
+        font-size: 16px;
+        min-width: 20px;
+    }
+
+/* Level 1 Heading */
+.menu-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #3498db;
+    background-color: rgba(255, 255, 255, 0.04);
+    border-left: 3px solid #3498db;
+    font-family: "Exo 2", sans-serif;
+}
+
+    .menu-heading i {
+        font-size: 17px;
+    }
+
+/* Home */
+.menu-home {
+    color: #b200ff;
+    font-weight: 600;
+    border-bottom: 1px solid #34495e;
+}
+
+    .menu-home:hover {
+        background-color: #34495e;
+        color: #fff;
+    }
+
+/* Level 2 */
+.menu-level-2 {
+    width: 85%;
+    margin-left: 15px;
+    padding: 10px 15px 10px 25px;
+    font-size: 16px;
+    background-color: rgba(255, 255, 255, 0.03);
+    color: #1b00d4;
+    border-radius: 4px;
+    box-shadow: gray 3px 5px 5px;
+}
+
+    .menu-level-2:hover {
+        background-color: #3498db;
+        color: #fff;
+    }
+
+    .menu-level-2 i {
+        color: #2ecc71;
+    }
+
+/* Selected Level 2 */
+.menu-selected {
+    width: 85%;
+    margin-left: 5px;
+    padding: 10px 15px 10px 25px;
+    background-color: #34495e;
+    color: #2ecc71;
+    font-size: 16px;
+    font-weight: 600;
+    border-left: 3px solid #2ecc71;
+    border-radius: 4px;
+    box-shadow: gray 3px 5px 5px;
+}
+
+    .menu-selected:hover {
+        background-color: #34495e;
+        color: #2ecc71;
+    }
+
+/* Level 3 */
+.menu-level-3 {
+    width: 80%;
+    margin-left: 30px;
+    padding: 10px 15px 10px 25px;
+    font-size: 14px;
+    background-color: rgba(255, 255, 255, 0.02);
+    color: #1b00d4;
+    border-radius: 4px;
+    box-shadow: gray 3px 5px 5px;
+}
+
+    .menu-level-3:hover {
+        background-color: #3498db;
+        color: #fff;
+    }
+
+    .menu-level-3 i {
+        color: #120380;
+    }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .menu-item {
+        padding: 10px 15px;
+        /* Keep font-size unchanged */
+    }
+
+    .menu-level-2 {
+        width: 85%;
+        margin-left: 12px;
+        padding-left: 20px;
+    }
+
+    .menu-level-3 {
+        width: 80%;
+        margin-left: 22px;
+        padding-left: 20px;
+    }
+
+    .menu-selected {
+        width: 85%;
+        margin-left: 12px;
+    }
+}

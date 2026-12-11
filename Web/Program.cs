@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Web.Data;
 using AppAuth;
 using LanguagePack;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -8,7 +6,9 @@ using Web.Components;
 using Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using AppConfig;
-using DB.Core;
+using Microsoft.EntityFrameworkCore;
+using DB.EF;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,38 +24,24 @@ builder.Services.AddSingleton(Keys);
 
 builder.Services.AddScoped<ConfigKeys>();
 builder.Services.AddScoped<GlobalService>();
-
+builder.Services.AddScoped<PhotoService>();
 builder.Services.AddScoped<Translator>();
 builder.Services.AddScoped<UserAuthStateProvider>();
-builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<UserAuthStateProvider>());
+builder.Services.AddScoped<AuthenticationStateProvider>(sp =>sp.GetRequiredService<UserAuthStateProvider>());
 builder.Services.AddScoped<IUserAuthService, UserAuthService>();
-builder.Services.AddScoped<DBContextClass>(sp =>
-{
-    var configuration = sp.GetRequiredService<IConfiguration>();
 
-    string connectionString = configuration.GetConnectionString("SQLConnection")
-        ?? throw new InvalidOperationException("SQLConnection is missing.");
-
-    return new DBContextClass(connectionString);
-});
-
+builder.Services.AddDBCoreService(builder.Configuration);
+builder.Services.AddEFServices(builder.Configuration);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/login";
-        options.AccessDeniedPath = "/access-denied";
+        options.LoginPath = "/login"; // Adjust to your login page route
+        options.AccessDeniedPath = "/access-denied"; // Optional
         options.Cookie.Name = "AssetsInspectorCookie";
+
     });
 
-// =========================================================
-// YEH NAYI LINES ADD KI HAIN APNE DATABASE KE LIYE
-// =========================================================
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=translations.db";
-builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlite(connectionString));
-// =========================================================
 
 var app = builder.Build();
 
@@ -82,7 +68,7 @@ app.MapGet("/culture/set", (string culture, string redirectUri, HttpContext http
             });
     }
     return Results.LocalRedirect(redirectUri);
-}).AllowAnonymous();
+}).AllowAnonymous(); 
 
 #endregion
 
@@ -94,15 +80,13 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
 app.UseHttpsRedirection();
-
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.UseAntiforgery();
-
 app.MapStaticAssets();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
-    .AllowAnonymous();
+    .AllowAnonymous(); 
 
 app.Run();

@@ -3,9 +3,8 @@ using AppModels.Login;
 using Crypto;
 using Microsoft.Data.SqlClient;
 using System.Data;
-using DB.Core;
 
-namespace AppAuth
+namespace DB.Core.Login
 {
     interface ILoginClass
     {
@@ -78,6 +77,7 @@ namespace AppAuth
                     _UserProfile.Language = _Reader["DefaultLanguageID"]?.ToString() ?? "";
                     _UserProfile.MFAuth = Convert.ToBoolean(_Reader["TwoFactorEnabled"]);
                     _UserProfile.IsLock = Convert.ToBoolean(_Reader["LockoutEnabled"]);
+                    
                     _UserProfile.LockOutTime = _Reader["LockoutEndDateUtc"] == DBNull.Value
                         ? null
                         : Convert.ToDateTime(_Reader["LockoutEndDateUtc"]);
@@ -86,6 +86,7 @@ namespace AppAuth
                         : Convert.ToInt32(_Reader["AccessFailedCount"]);
 
                     _UserProfile.LoginTime = DateTime.Now;
+
                     IsUserFound = true;
                 }
 
@@ -170,8 +171,8 @@ namespace AppAuth
                     SET [AccessFailedCount] = ISNULL([AccessFailedCount], 0) + 1
                     WHERE [UserName] = @UserName;";
 
+                db.CommandClear();
                 db.Command.CommandText = _SQL;
-                db.Command.Parameters.Clear();
                 db.Command.Parameters.Add("@UserName", SqlDbType.NVarChar, 256).Value = userName;
 
                 return db.Command.ExecuteNonQuery() > 0;
@@ -194,8 +195,8 @@ namespace AppAuth
                     [LockoutEndDateUtc] = DATEADD(MINUTE, @Minutes, GETUTCDATE())
                 WHERE [UserName] = @UserName;";
 
+            db.CommandClear();
             db.Command.CommandText = _SQL;
-            db.Command.Parameters.Clear();
             db.Command.Parameters.Add("@UserName", SqlDbType.NVarChar, 256).Value = userName;
             db.Command.Parameters.Add("@Minutes", SqlDbType.Int).Value = lockoutMinutes;
             db.Command.ExecuteNonQuery();
@@ -212,8 +213,8 @@ namespace AppAuth
                     [LockoutEndDateUtc] = NULL
                 WHERE [UserName] = @UserName;";
 
+            db.CommandClear();
             db.Command.CommandText = _SQL;
-            db.Command.Parameters.Clear();
             db.Command.Parameters.Add("@UserName", SqlDbType.NVarChar, 256).Value = userName;
             db.Command.ExecuteNonQuery();
         }
