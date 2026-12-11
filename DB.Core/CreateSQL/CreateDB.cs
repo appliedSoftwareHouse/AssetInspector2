@@ -1,11 +1,11 @@
 ﻿using AppConfig;
-using AppModels.DB;
+using AppModels.DBCreator;
 using Crypto;
 using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Text;
 
-namespace DB.Core
+namespace DB.Core.CreateSQL
 {
     public class CreateDB
     {
@@ -97,8 +97,6 @@ namespace DB.Core
             {
                 return false;
             }
-
-
 
             try
             {

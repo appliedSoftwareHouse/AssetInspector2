@@ -10,7 +10,9 @@
         </aside>
 
         <main class="app-content">
-            @Body
+            <CascadingValue Value="@((Action<bool>)SetSidebar)" IsFixed="true">
+                @Body
+            </CascadingValue>
         </main>
     </div>
 
@@ -26,6 +28,12 @@
     private bool sidebarOpen = true;
 
     private void ToggleSidebar() => sidebarOpen = !sidebarOpen;
+
+    private void SetSidebar(bool isOpen)
+    {
+        sidebarOpen = isOpen;
+        StateHasChanged();
+    }
 
     private string CurrentLang => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 

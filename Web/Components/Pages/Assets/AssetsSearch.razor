@@ -1,0 +1,156 @@
+﻿@page "/Assets/AssetsSearch"
+
+@using AssetSearch.SearchModels
+@using AssetSearch.WebPages
+@using DB.EF.Data
+@using Web.Services
+
+@inject DBContext dbContext
+@inject GlobalService Global
+
+@implements IDisposable
+
+@code {
+    [CascadingParameter] public Action<bool>? SetSidebar { get; set; }
+    private SearchModel MyModel { get; set; } = new();
+    private int SearchSteps = 1;
+    private bool IsError;
+    private string ErrorMessage = "";
+    public string AssetPhotoPath => Path.Combine(Nav.BaseUri, Global.Paths.AssetImagePath ?? "");
+
+    protected override void OnInitialized()
+    {
+        MyModel = new SearchModel(dbContext);
+    }
+
+    private string GetPhotoPath()
+    {
+        return Path.Combine(Nav.BaseUri, Global.Paths.AppImagePath);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+            SetSidebar?.Invoke(false);
+    }
+    
+    public void Dispose()
+    {
+        SetSidebar?.Invoke(true);
+    }
+
+    private void GetSearchModel(SearchModel _Model)
+    {
+        MyModel = _Model;
+        if (MyModel.SearchResults.Count == 0)
+        {
+            IsError = true;
+            ErrorMessage = "No Asset Found by search criteria.";
+        }
+        else
+        {
+            SearchSteps = 2;
+        }
+        //InvokeAsync(StateHasChanged);
+
+    }
+
+
+}
+
+
+<div class="contains-inline">
+    <ol class="stepper">
+        <li class="stepper-item @(SearchSteps >= 1 ? "active" : "")">
+            Search Criteria
+        </li>
+        <li class="stepper-item @(SearchSteps >= 2 ? "active" : "")">
+            Search Assets
+        </li>
+        <li class="stepper-item @(SearchSteps >= 3 ? "active" : "")">
+            Update Profile
+        </li>
+        <li class="stepper-item @(SearchSteps >= 4 ? "active" : "")">
+            Finish
+        </li>
+    </ol>
+</div>
+
+@if (SearchSteps == 1)
+{
+    <SearchForm OnSearchCompleted="@GetSearchModel" />
+}
+else if (SearchSteps == 2)
+{
+    <SearchSelected SearchModel="@MyModel" OnSearchCompleted="@GetSearchModel" PhotoPath="@AssetPhotoPath" />
+}
+else if (SearchSteps == 3)
+{
+    //<UpdateProfile SearchModel="@MyModel!" />
+}
+else if (SearchSteps == 4)
+{
+    //<Finish SearchModel="@MyModel!" />
+}
+
+
+        <style>
+            .stepper {
+    display: flex;
+    list-style: none !important;
+    padding: 0;
+    margin: 20px 0;
+    width: 100%;
+}
+
+.stepper-item {
+    flex: 1;
+    position: relative;
+    text-align: center;
+    padding-top: 35px;
+    color: #999;
+    font-size: 14px;
+}
+
+/* Step circle */
+.stepper-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    background: white;
+    z-index: 2;
+}
+
+/* Connecting line */
+.stepper-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: #ccc;
+    z-index: 1;
+}
+
+/* Active steps */
+.stepper-item.active {
+    color: #0d6efd;
+    font-weight: 600;
+}
+
+.stepper-item.active::before {
+    background: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.stepper-item.active:not(:last-child)::after {
+    background: #0d6efd;
+}
+        </style>

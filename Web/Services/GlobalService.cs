@@ -18,6 +18,8 @@ namespace Web.Services
             Paths = GetPaths();
         }
 
+        public T Get<T>(string key, T defaultValue = default!) => Keys.Get(key, defaultValue);
+
         private Format GetFormats()
         {
             return new()
@@ -37,8 +39,8 @@ namespace Web.Services
             return new()
             {
                 AssetReport = Keys.Get<string>("AssetReport"),
-                FormC =       Keys.Get<string>("FormC"),
-                Form11 =      Keys.Get<string>("Form11"),
+                FormC = Keys.Get<string>("FormC"),
+                Form11 = Keys.Get<string>("Form11"),
             };
         }
 
@@ -78,6 +80,6 @@ namespace Web.Services
         public string AssetImagePath { get; set; } = string.Empty;
         public string ClassImagePath { get; set; } = string.Empty;
         public string AppImagePath { get; set; } = string.Empty;
-            
+
     }
 }

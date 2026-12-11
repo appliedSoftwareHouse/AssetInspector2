@@ -1,0 +1,66 @@
+﻿@page "/Migrate/Data"
+@using AppAuth
+@using Microsoft.AspNetCore.Components.Authorization
+@inject MigrationService Migrate
+@inject Operation Operation
+@inject DBContextClass db
+@inject AuthenticationStateProvider Auther
+@inject UserAuthStateProvider UserAuth
+
+<PageTitle>Migrate Data</PageTitle>
+
+<div class="row bg-primary">
+    <h3>Migrate Data</h3>
+</div>
+
+<div class="container mt-3">
+
+    @* ── Progress / message log ───────────────────────────────── *@
+    @if (Messages.Count > 0)
+    {
+        <div class="mb-3">
+            @foreach (var m in Messages)
+            {
+                <div class="alert @(m.IsError ? "alert-danger" : "alert-success") py-2 mb-2">
+                    @m.Text
+                </div>
+            }
+        </div>
+    }
+
+    @* ── Migration buttons ────────────────────────────────────── *@
+    <div class="row">
+        <div class="col-md-3">
+            <button class="btn btn-primary"
+                    disabled="@IsBusy"
+                    @onclick="MigrateStart">
+                Start Migration Process
+            </button>
+        </div>
+
+        @* add more buttons as you add steps *@
+    </div>
+</div>
+
+@* ── Fade overlay while busy ──────────────────────────────────── *@
+@if (IsBusy)
+{
+    <div class="migration-overlay">
+        <div class="spinner-border text-light" role="status"></div>
+        <div class="text-light mt-3">@CurrentStep ...</div>
+    </div>
+}
+
+<style>
+    .migration-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1055;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(74, 4, 4, 0.34); /* dark semi-transparent bg */
+        backdrop-filter: blur(2px);
+    }
+</style>
