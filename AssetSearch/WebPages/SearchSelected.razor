@@ -2,6 +2,7 @@
 @using AppModels.Photo
 @using AppConfig;
 @using AssetSearch.SearchObjects
+@using Microsoft.AspNetCore.Components.Forms
 @using static AppModels.AssetModels
 @inject DBContext dbContext
 @inject NavigationManager Nav
@@ -23,25 +24,49 @@
 
 
     #region Paging
+    private int TotalRecords => FilteredResults.Count();
     private int CurrentPage { get; set; } = 1;
     private int PageSize { get; set; } = 10;
+
     private string SelectionFilter { get; set; } = "All";
 
-    private IEnumerable<AssetViewModel> FilteredResults =>
-    SelectionFilter switch
+    private IEnumerable<AssetViewModel> FilteredResults
     {
-        "Selected" => SearchModel.SearchViewResults?
-            .Where(a => SearchModel.SelectedAssetsIds.Contains(a.ID))
-            ?? Enumerable.Empty<AssetViewModel>(),
+        get
+        {
+            IEnumerable<AssetViewModel> results = SearchModel.SearchViewResults
+                ?? Enumerable.Empty<AssetViewModel>();
 
-        "Unselected" => SearchModel.SearchViewResults?
-            .Where(a => !SearchModel.SelectedAssetsIds.Contains(a.ID))
-            ?? Enumerable.Empty<AssetViewModel>(),
+            // Selection filter
+            results = SelectionFilter switch
+            {
+                "Selected" => results.Where(a =>
+                    SearchModel.SelectedAssetsIds.Contains(a.ID)),
 
-        _ => SearchModel.SearchViewResults ?? Enumerable.Empty<AssetViewModel>()
-    };
+                "Unselected" => results.Where(a =>
+                    !SearchModel.SelectedAssetsIds.Contains(a.ID)),
 
-    private int TotalRecords => FilteredResults.Count();
+                _ => results
+            };
+
+            // Text filter
+            if (!string.IsNullOrWhiteSpace(FilterText))
+            {
+                string search = FilterText.Trim().ToLower();
+
+                results = results.Where(a =>
+                    (a.Name ?? "").ToLower().Contains(search) ||
+                    (a.AssetClassModel?.Title ?? "").ToLower().Contains(search) ||
+                    (a.AssetLocationModel?.Title ?? "").ToLower().Contains(search) ||
+                    (a.DepartmentModel?.Title ?? "").ToLower().Contains(search) ||
+                    (a.TagsList?.Any(t =>
+                        (t.TagID ?? "").ToLower().Contains(search)) ?? false)
+                );
+            }
+
+            return results;
+        }
+    }
 
     private IEnumerable<AssetViewModel> PagedResults =>
         FilteredResults
@@ -54,7 +79,7 @@
         SelectionFilter = filter;
         CurrentPage = 1;
     }
-    
+
     #endregion
 
 
@@ -111,12 +136,12 @@
     // Select or deselect all assets on the current page
     private bool SelectAll
     {
-        get => PagedResults.Any() &&
-               PagedResults.All(a => SearchModel.SelectedAssetsIds.Contains(a.ID));
+        get => FilteredResults.Any() &&
+               FilteredResults.All(a => SearchModel.SelectedAssetsIds.Contains(a.ID));
 
         set
         {
-            foreach (var asset in PagedResults)
+            foreach (var asset in FilteredResults)
             {
                 if (value)
                 {
@@ -131,6 +156,27 @@
         }
     }
     #endregion
+
+
+    #region Text Filtering
+    private string _filterText = string.Empty;
+
+    private string FilterText
+    {
+        get => _filterText;
+        set
+        {
+            _filterText = value;
+            CurrentPage = 1;
+        }
+    }
+    private void OnFilterTextChanged(string value)
+    {
+        FilterText = value;
+        CurrentPage = 1;
+    }
+    #endregion
+
 }
 
 @if (_loading)
@@ -158,6 +204,13 @@ else if (SearchModel.SearchViewResults?.Any() == true)
                         @onclick='() => ChangeSelectionFilter("Unselected")'>
                     Unselected (@(SearchModel.SearchViewResults.Count - SearchModel.SelectedAssetsIds.Count))
                 </button>
+
+                <input type="text"
+                       class="form-control form-control-sm"
+                       style="width:220px"
+                       placeholder="Search assets..."
+                       @bind="FilterText"
+                       @bind:event="oninput" />
 
             </div>
 
@@ -211,13 +264,66 @@ else if (SearchModel.SearchViewResults?.Any() == true)
                 }
             </tbody>
         </table>
-        <span class="text-primary">
-            Selected Assets: @SearchModel.SelectedAssetsIds.Count
-        </span>
-       
-        <Pagination TotalRecords="@TotalRecords"
-                    @bind-CurrentPage="CurrentPage"
-                    @bind-PageSize="PageSize" />
+        <div class="d-flex justify-content-between align-items-center mt-3">
+
+            <div class="d-flex align-items-center gap-2">
+
+                <span>Rows per page:</span>
+
+                <select class="form-select form-select-sm"
+                        style="width:80px"
+                        value="@PageSize"
+                        @onchange="ChangePageSize">
+
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+
+                </select>
+
+                <span class="text-muted">
+                    Showing @((CurrentPage - 1) * PageSize + 1)
+                    -
+                    @Math.Min(CurrentPage * PageSize, TotalRecords)
+                    of @TotalRecords
+                </span>
+
+            </div>
+
+            <div class="btn-group">
+
+                <button class="btn btn-sm btn-outline-primary"
+                        disabled="@(CurrentPage == 1)"
+                        @onclick="() => ChangePage(1)">
+                    First
+                </button>
+
+                <button class="btn btn-sm btn-outline-primary"
+                        disabled="@(CurrentPage == 1)"
+                        @onclick="() => ChangePage(CurrentPage - 1)">
+                    Previous
+                </button>
+
+                <button class="btn btn-sm btn-primary" disabled>
+                    @CurrentPage / @TotalPages
+                </button>
+
+                <button class="btn btn-sm btn-outline-primary"
+                        disabled="@(CurrentPage >= TotalPages)"
+                        @onclick="() => ChangePage(CurrentPage + 1)">
+                    Next
+                </button>
+
+                <button class="btn btn-sm btn-outline-primary"
+                        disabled="@(CurrentPage >= TotalPages)"
+                        @onclick="() => ChangePage(TotalPages)">
+                    Last
+                </button>
+
+            </div>
+
+        </div>
     </div>
 }
 else
