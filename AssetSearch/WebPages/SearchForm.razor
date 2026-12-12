@@ -24,32 +24,32 @@
 
         <!-- ================= Basic identity ================= -->
         <div class="col-12">
-            <h6 class="text-muted border-bottom pb-1 mb-0">Identity</h6>
+            <h6 class="text-muted border-bottom pb-1 mb-0">@L["Identity"]</h6>
         </div>
 
         <div class="row g-3">
             <div class="col-md-3">
                 <div class="form-floating">
                     <InputNumber id="assetId" class="form-control" @bind-Value="SearchViewModel.ID"  />
-                    <label for="assetId">Asset ID</label>
+                    <label for="assetId">@L["AssetID"]</label>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="form-floating">
                     <InputText id="assetCode" class="form-control" @bind-Value="SearchViewModel.AssetCode"  />
-                    <label for="assetCode">Asset Code</label>
+                    <label for="assetCode">@L["AssetCode"]</label>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="form-floating">
                     <InputText id="assetName" class="form-control" @bind-Value="SearchViewModel.Name" />
-                    <label for="assetName">Asset Name</label>
+                    <label for="assetName">@L["AssetName"]</label>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="form-floating">
                     <InputText id="assetTag" class="form-control" @bind-Value="SearchViewModel.Tag" />
-                    <label for="assetTag">Asset Tag</label>
+                    <label for="assetTag">@L["AssetTag"]</label>
                 </div>
             </div>
         </div>
@@ -57,67 +57,67 @@
 
         <!-- ================= Dates ================= -->
         <div class="col-12 mt-2">
-            <h6 class="text-muted border-bottom pb-1 mb-0">Dates</h6>
+            <h6 class="text-muted border-bottom pb-1 mb-0">@L["Dates"]</h6>
         </div>
 
         <div class="col-md-3">
             <FormattedDateInput Id="dtRegDate1"
-                                Label="Registration Date (From)"
+                                Label="@L["RegistrationDate(From)"]"
                                 Format="dd-MMM-yyyy"
                                 @bind-Value="SearchViewModel.RegisteredDate1" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtRegDate2"
-                                Label="Registration Date (To)"
+                                Label="@L["RegistrationDate(To)"]"
                                 Format="dd-MMM-yyyy"
                                 @bind-Value="SearchViewModel.RegisteredDate2" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtPurchDate1"
-                                Label="Purchased Date (From)"
+                                Label="@L["PurchasedDate(From)"]"
                                 Format="dd-MMM-yyyy"
                                 @bind-Value="SearchViewModel.PurchasedDate1" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtPurchDate2"
-                                Label="Purchased Date (To)"
+                                Label=@L["PurchasedDate(To)"]
                                 Format="dd-MMM-yyyy"
                                 @bind-Value="SearchViewModel.PurchasedDate2" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtAddDate1"
-                                Label="Date Added (From)"
+                                Label=@L["DateAdded(From)"]
                                 Format="dd-MMM-yyyy"
                                 @bind-Value="SearchViewModel.AddDate1" />
         </div>
         <div class="col-md-3">
             <FormattedDateInput Id="dtAddDate2"
-                                Label="Date Added (To)"
+                                Label=@L["DateAdded(To)"]
                                 Format="dd-MMM-yyyy"
                                 @bind-Value="SearchViewModel.AddDate2" />
         </div>
 
         <!-- ================= References ================= -->
         <div class="col-12 mt-2">
-            <h6 class="text-muted border-bottom pb-1 mb-0">References</h6>
+            <h6 class="text-muted border-bottom pb-1 mb-0">@L["References"]</h6>
         </div>
 
         <div class="col-md-3">
-            <label class="form-label">Reference ID</label>
+            <label class="form-label">@L["ReferenceID"]</label>
             <InputNumber class="form-control" @bind-Value="SearchViewModel.RefID" />
         </div>
         <div class="col-md-3">
-            <label class="form-label">Reference Code</label>
+            <label class="form-label">@L["ReferenceCode"]</label>
             <InputText class="form-control" @bind-Value="SearchViewModel.RefCode" />
         </div>
 
         <!-- ================= Classification pickers ================= -->
         <div class="col-12 mt-2">
-            <h6 class="text-muted border-bottom pb-1 mb-0">Classification</h6>
+            <h6 class="text-muted border-bottom pb-1 mb-0">@L["Classification"]</h6>
         </div>
 
         <div class="col-md-3">
-            <label class="form-label">Asset Class</label>
+            <label class="form-label">@L["AssetClass"]</label>
             <button type="button"
                     class="btn btn-outline-primary w-100 text-start text-truncate"
                     @onclick="() => ShowAssetClasses = true">
@@ -127,7 +127,7 @@
         </div>
 
         <div class="col-md-3">
-            <label class="form-label">Location</label>
+            <label class="form-label">@L["Location"]</label>
             <button type="button"
                     class="btn btn-outline-primary w-100 text-start text-truncate"
                     @onclick="() => ShowLocations = true">
@@ -137,7 +137,7 @@
         </div>
 
         <div class="col-md-3">
-            <label class="form-label">Department</label>
+            <label class="form-label">@L["Department"]</label>
             <button type="button"
                     class="btn btn-outline-primary w-100 text-start text-truncate"
                     @onclick="() => ShowDepartment = true">
@@ -147,7 +147,7 @@
         </div>
 
         <div class="col-md-3">
-            <label class="form-label">Asset Status</label>
+            <label class="form-label">@L["AssetStatus"]</label>
             <button type="button"
                     class="btn btn-outline-primary w-100 text-start text-truncate"
                     @onclick="() => ShowAssetStatus = true">
