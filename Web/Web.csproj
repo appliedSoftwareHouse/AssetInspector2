@@ -40,6 +40,9 @@
     <Content Remove="C:\Users\aamir\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.rtl.css.map" />
     <Content Remove="C:\Users\aamir\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.rtl.min.css" />
     <Content Remove="C:\Users\aamir\.nuget\packages\bootstrap\5.3.9\contentFiles\any\any\wwwroot\css\bootstrap.rtl.min.css.map" />
+    <Content Remove="wwwroot\System\Config.db" />
+    <Content Remove="wwwroot\System\CreateDB.db" />
+    <Content Remove="wwwroot\System\language.db" />
   </ItemGroup>
 
   <ItemGroup>
@@ -70,10 +73,7 @@
     <Folder Include="Components\Helpers\" />
     <Folder Include="wwwroot\Images\Assets\" />
     <Folder Include="wwwroot\Images\Classification\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="wwwroot\System\language.db" />
+    <Folder Include="wwwroot\System\" />
   </ItemGroup>
 
 </Project>
