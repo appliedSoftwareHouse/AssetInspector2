@@ -22,8 +22,7 @@
         <div class="row g-3">
             <div class="col-md-3">
                 <div class="form-floating">
-                    <!-- Yahan TValue lagana zaroori hai -->
-                    <InputNumber id="assetId" class="form-control" @bind-Value="SearchViewModel.ID" TValue="int?" />
+                    <InputNumber id="assetId" class="form-control" @bind-Value="SearchViewModel.ID" />
                     <label for="assetId">@L["AssetID"]</label>
                 </div>
             </div>
@@ -62,13 +61,13 @@
             <FormattedDateInput Id="dtPurchDate1" Label="@L["PurchasedDate(From)"]" Format="dd-MMM-yyyy" @bind-Value="SearchViewModel.PurchasedDate1" />
         </div>
         <div class="col-md-3">
-            <FormattedDateInput Id="dtPurchDate2" Label=@L["PurchasedDate(To)"] Format="dd-MMM-yyyy" @bind-Value="SearchViewModel.PurchasedDate2" />
+            <FormattedDateInput Id="dtPurchDate2" Label="@L["PurchasedDate(To)"]" Format="dd-MMM-yyyy" @bind-Value="SearchViewModel.PurchasedDate2" />
         </div>
         <div class="col-md-3">
-            <FormattedDateInput Id="dtAddDate1" Label=@L["DateAdded(From)"] Format="dd-MMM-yyyy" @bind-Value="SearchViewModel.AddDate1" />
+            <FormattedDateInput Id="dtAddDate1" Label="@L["DateAdded(From)"]" Format="dd-MMM-yyyy" @bind-Value="SearchViewModel.AddDate1" />
         </div>
         <div class="col-md-3">
-            <FormattedDateInput Id="dtAddDate2" Label=@L["DateAdded(To)"] Format="dd-MMM-yyyy" @bind-Value="SearchViewModel.AddDate2" />
+            <FormattedDateInput Id="dtAddDate2" Label="@L["DateAdded(To)"]" Format="dd-MMM-yyyy" @bind-Value="SearchViewModel.AddDate2" />
         </div>
 
         <!-- ================= References ================= -->
@@ -78,7 +77,7 @@
 
         <div class="col-md-3">
             <label class="form-label">@L["ReferenceID"]</label>
-            <InputNumber class="form-control" @bind-Value="SearchViewModel.RefID" TValue="int?" />
+            <InputNumber class="form-control" @bind-Value="SearchViewModel.RefID" />
         </div>
         <div class="col-md-3">
             <label class="form-label">@L["ReferenceCode"]</label>
@@ -155,10 +154,9 @@
 @code {
     [Parameter]
     public EventCallback<SearchModel> OnSearchCompleted { get; set; }
-    
-    // IMPORTANT: Aapke paas ye variables pehle se @code mein honge.
-    // Agar aapne upar wala code paste karte waqt purana code delete kar diya hai,
-    // to in lines ko un-comment (se hatayein) kar lein:
+
+    // Maine yahan variables sirf isliye chhore hain taake agar aapki koi .cs file na ho to ye kaam karein.
+    // Agar phir bhi error aaye, to matlab aapke paas pehle se .cs file hai. Us case mein inhein delete kar dein.
     
     /*
     private SearchModel SearchViewModel { get; set; } = new();
@@ -166,14 +164,16 @@
     private bool ShowLocations { get; set; }
     private bool ShowDepartment { get; set; }
     private bool ShowAssetStatus { get; set; }
-    
     private string? SelectedClassTitle { get; set; }
     private string? SelectedLocationTitle { get; set; }
     private string? SelectedDepartmentTitle { get; set; }
     private string? SelectedStatusTitle { get; set; }
-    
-    private void HandleSearch() { /* logic */
+    private async Task HandleSearch() { await OnSearchCompleted.InvokeAsync(SearchViewModel); }
+    private void ResetForm() { /* ... */
 }
-private void ResetForm() { /* logic */ }
+private void OnClassSelected(int id, string title) { /* ... */ }
+private void OnLocationSelected(int id, string title) { /* ... */ }
+private void OnDepartmentSelected(int id, string title) { /* ... */ }
+private void OnAssetStatusSelected(int id, string title) { /* ... */ }
 */
 }
